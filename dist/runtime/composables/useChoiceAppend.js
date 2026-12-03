@@ -13,14 +13,15 @@ export const useChoiceAppend = (root, options) => {
   };
   const findControl = (labelId) => root()?.querySelector(`[id="${labelId}"]`)?.closest('[data-slot="item"], [data-slot="root"]')?.querySelector('[data-slot="base"]');
   const activate = (labelId) => findControl(labelId)?.click();
+  const labelOnly = () => options.enabled() || !!options.labelOnly?.();
   const syncAccessibleNames = () => {
     root()?.querySelectorAll("[data-choice-label][id]").forEach((label) => {
       const control = findControl(label.id);
       if (!control) return;
-      if (options.enabled()) control.setAttribute("aria-labelledby", label.id);
+      if (labelOnly()) control.setAttribute("aria-labelledby", label.id);
       else if (control.getAttribute("aria-labelledby") === label.id) control.removeAttribute("aria-labelledby");
     });
   };
-  watch([root, options.enabled, options.source], syncAccessibleNames, { flush: "post", immediate: true, deep: true });
+  watch([root, labelOnly, options.source], syncAccessibleNames, { flush: "post", immediate: true, deep: true });
   return { formDisabled, onAppendClick, activate };
 };

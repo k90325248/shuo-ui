@@ -148,6 +148,7 @@ const {
 } = useChoiceGroup(choiceProps);
 const { formDisabled, onAppendClick, activate } = useChoiceAppend(() => group.value?.$el, {
   enabled: () => !!slots["item-append"],
+  labelOnly: () => props.variant === "card",
   source: () => options.value
 });
 useOptionKeysWarning(

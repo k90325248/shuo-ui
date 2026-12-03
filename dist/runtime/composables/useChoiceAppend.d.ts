@@ -5,6 +5,8 @@
 export declare const useChoiceAppend: (root: () => HTMLElement | null | undefined, options: {
     /** 是否有附加內容，沒有時不調整任何行為。 */
     enabled: () => boolean;
+    /** 沒有附加內容時，選項按鈕是否也只以選項文字命名（例如卡片外觀，避免名稱帶入說明）。 */
+    labelOnly?: () => boolean;
     /** 選項或文字變動時重新同步無障礙名稱。 */
     source: () => unknown;
 }) => {
