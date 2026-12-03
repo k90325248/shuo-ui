@@ -64,15 +64,15 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/getting-started/overvi
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v3.3.1
+pnpm add github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v3.3.1
+npm install github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v3.3.1
+yarn add github:k90325248/shuo-ui#v3.3.2
 ```
 
 </code-group>

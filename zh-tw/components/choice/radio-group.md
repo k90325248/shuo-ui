@@ -82,6 +82,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/choice/radi
 - 水平排列時卡片依內容寬度、空間不足時縮小，長文字以省略號截斷並以 Tooltip 顯示完整文字；垂直排列（包含 `orientation="auto"` 在窄視窗切成垂直時）卡片填滿群組寬度。
 - `indicator` 也可用在一般排列；`variant` 不支援 Nuxt UI 的 `table`，傳入時沿用 `list` 並在開發期警告。
 - 外層 `UFormField` 有錯誤（或 `color="error"`）時，所有可操作的卡片外框都改為錯誤色；停用的卡片使用表單停用底色；鍵盤聚焦時卡片顯示主題色外框。
+- 卡片的選項按鈕只以選項文字命名，不會帶入 `description` 或自訂卡片內容。
 
 ### 顏色
 

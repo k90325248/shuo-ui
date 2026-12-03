@@ -1221,6 +1221,7 @@ ShuoInfoTooltip、ShuoTooltip
 - 水平排列時卡片依內容寬度、空間不足時縮小，長文字以省略號截斷並以 Tooltip 顯示完整文字；垂直排列（包含 `orientation="auto"` 在窄視窗切成垂直時）卡片填滿群組寬度。
 - `indicator` 也可用在一般排列；`variant` 不支援 Nuxt UI 的 `table`，傳入時沿用 `list` 並在開發期警告。
 - 外層 `UFormField` 有錯誤（或 `color="error"`）時，所有可操作的卡片外框都改為錯誤色；停用的卡片使用表單停用底色；鍵盤聚焦時卡片顯示主題色外框。
+- 卡片的選項按鈕只以選項文字命名，不會帶入 `description` 或自訂卡片內容。
 
 ### 顏色
 
@@ -8261,15 +8262,15 @@ const schema = v.object({
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v3.3.1
+pnpm add github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v3.3.1
+npm install github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v3.3.1
+yarn add github:k90325248/shuo-ui#v3.3.2
 ```
 
 </code-group>
@@ -11619,6 +11620,74 @@ pnpm add @iconify-json/lucide # 建議，圖示會直接打包
 - [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.1)
 
 
+# v3.3.2
+
+> 發佈於 2026年12月3日
+
+修正 `@nuxt/ui` 4.13 下卡片外觀單選群組的無障礙名稱。從 3.3.1 升級不需要修改程式碼。
+
+## 🐛 Bug Fixes
+
+- **卡片單選的按鈕名稱帶入說明文字：** `@nuxt/ui` 4.13.0 改了 `variant="card"` 的選項結構，選項按鈕的無障礙名稱從選項文字變成整張卡片的文字，例如「急件 當天處理」。`ShuoRadioGroup` 現在讓卡片的選項按鈕只以選項文字命名，`@nuxt/ui` 4.12.2 與 4.13 的結果相同：[卡片外觀](https://k90325248.github.io/shuo-ui/components/choice/radio-group#%E5%8D%A1%E7%89%87%E5%A4%96%E8%A7%80)
+
+## 📦 安裝
+
+```bash
+pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add @iconify-json/lucide # 建議，圖示會直接打包
+```
+
+在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
+
+## 📋 需求
+
+<table>
+<thead>
+  <tr>
+    <th>
+      套件
+    </th>
+    
+    <th>
+      版本
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.2)
+
+
 # Months
 
 > 總月數與年、月的拆分與合併。
@@ -13571,6 +13640,7 @@ An item's `description` field (or the field set by `description-key`) shows belo
 - In horizontal layout, cards size to their content and shrink when space runs out; long text is truncated with an ellipsis and the full text shows in a Tooltip. In vertical layout (including when `orientation="auto"` switches to vertical on narrow viewports), cards fill the group width.
 - `indicator` also works with the list layout; `variant` does not support Nuxt UI's `table`, which falls back to `list` with a development warning.
 - When the surrounding `UFormField` has an error (or with `color="error"`), the borders of all enabled cards turn to the error color; disabled cards use the form disabled background; a focused card shows a primary-color outline when focused with the keyboard.
+- A card's radio button is named only by the item label; the `description` and custom card content are not part of its name.
 
 ### Color
 
@@ -20625,15 +20695,15 @@ Pin a version with a tag, and change it to the new tag when upgrading. See [GitH
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v3.3.1
+pnpm add github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v3.3.1
+npm install github:k90325248/shuo-ui#v3.3.2
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v3.3.1
+yarn add github:k90325248/shuo-ui#v3.3.2
 ```
 
 </code-group>
@@ -23965,6 +24035,74 @@ Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your 
 ---
 
 - [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.1)
+
+
+# v3.3.2
+
+> Released on December 3, 2026
+
+Fixes the accessible name of card radio groups under `@nuxt/ui` 4.13. Upgrading from 3.3.1 needs no code changes.
+
+## 🐛 Bug Fixes
+
+- **Card radio buttons included the description in their name:** `@nuxt/ui` 4.13.0 changed the item markup for `variant="card"`, so a radio button's accessible name became the text of the whole card, such as "Express Same day" instead of "Express". `ShuoRadioGroup` now names card radio buttons by the item label only, with the same result on `@nuxt/ui` 4.12.2 and 4.13: [Card appearance](https://k90325248.github.io/shuo-ui/components/choice/radio-group#card-appearance)
+
+## 📦 Installation
+
+```bash
+pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add @iconify-json/lucide # recommended, icons are bundled
+```
+
+Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
+
+## 📋 Requirements
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Package
+    </th>
+    
+    <th>
+      Version
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.2)
 
 
 # Months

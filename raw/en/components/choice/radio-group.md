@@ -82,6 +82,7 @@ An item's `description` field (or the field set by `description-key`) shows belo
 - In horizontal layout, cards size to their content and shrink when space runs out; long text is truncated with an ellipsis and the full text shows in a Tooltip. In vertical layout (including when `orientation="auto"` switches to vertical on narrow viewports), cards fill the group width.
 - `indicator` also works with the list layout; `variant` does not support Nuxt UI's `table`, which falls back to `list` with a development warning.
 - When the surrounding `UFormField` has an error (or with `color="error"`), the borders of all enabled cards turn to the error color; disabled cards use the form disabled background; a focused card shows a primary-color outline when focused with the keyboard.
+- A card's radio button is named only by the item label; the `description` and custom card content are not part of its name.
 
 ### Color
 
