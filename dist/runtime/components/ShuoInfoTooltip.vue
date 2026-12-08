@@ -27,6 +27,8 @@
 </template>
 
 <script setup>
+import { computed } from "vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
 import { tv } from "@nuxt/ui/utils/tv";
 import { useMessageDefault } from "../internal/useShuoLocale";
 import { mergeUi } from "../utils/ui";

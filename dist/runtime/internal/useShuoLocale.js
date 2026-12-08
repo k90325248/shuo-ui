@@ -1,3 +1,4 @@
+import { computed, inject, watch } from "vue";
 import {
   getShuoDefaultLocale,
   resolveShuoLocale,
@@ -7,7 +8,7 @@ const NUXT_UI_LOCALE = Symbol.for("nuxt-ui.locale-context");
 export const useShuoLocale = () => {
   const nuxtUiLocale = inject(NUXT_UI_LOCALE, void 0);
   const locale = computed(() => resolveShuoLocale(nuxtUiLocale?.value?.code ?? getShuoDefaultLocale()));
-  if (import.meta.client) watch(() => locale.value.code, setShuoActiveLocale, { immediate: true });
+  if (typeof window !== "undefined") watch(() => locale.value.code, setShuoActiveLocale, { immediate: true });
   return locale;
 };
 export const useShuoMessages = () => {

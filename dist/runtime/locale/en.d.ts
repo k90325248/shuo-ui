@@ -25,6 +25,7 @@ declare const _default: {
         };
         inputNumber: {
             unit: string;
+            kiloUnit: string;
             increment: string;
             decrement: string;
         };

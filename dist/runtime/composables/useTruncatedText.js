@@ -1,3 +1,4 @@
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 export const useTruncatedText = (root, text, selector) => {
   const isTruncated = ref(false);
   const tooltipOpen = ref(false);

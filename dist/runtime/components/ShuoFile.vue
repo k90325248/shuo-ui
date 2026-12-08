@@ -92,6 +92,12 @@
 </template>
 
 <script setup>
+import { computed, nextTick, onBeforeUnmount, ref, useTemplateRef } from "vue";
+import { useToast } from "@nuxt/ui/composables/useToast";
+import { useAppConfig } from "#imports";
+import UButton from "@nuxt/ui/components/Button.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import UInput from "@nuxt/ui/components/Input.vue";
 import { useMessageDefault, useShuoMessages } from "../internal/useShuoLocale";
 import { vSkeleton } from "../directives/skeleton";
 import { tv } from "@nuxt/ui/utils/tv";

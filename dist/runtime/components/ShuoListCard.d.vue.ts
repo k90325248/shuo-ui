@@ -17,7 +17,15 @@ declare const __VLS_export: <T extends TableData>(__VLS_props: NonNullable<Await
     }>) => void;
     attrs: any;
     slots: {
-        [x: string]: ((props: any) => any) | undefined;
+        [x: string]: ((props: {
+            interactionDisabled: boolean;
+            cell: import("@tanstack/table-core").Cell<T, unknown>;
+            column: import("@tanstack/table-core").Column<T, unknown>;
+            getValue: import("@tanstack/table-core").Getter<unknown>;
+            renderValue: import("@tanstack/table-core").Getter<unknown>;
+            row: import("@tanstack/table-core").Row<T>;
+            table: import("@tanstack/table-core").Table<T>;
+        }) => any) | undefined;
     } & {
         title?: (props: {}) => any;
     } & {

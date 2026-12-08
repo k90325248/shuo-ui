@@ -2,7 +2,7 @@ import type { CardProps, CheckboxEmits as NuxtCheckboxEmits, CheckboxGroupEmits 
 import type { DateValue } from '@vuepic/vue-datepicker';
 import type { ChoiceGroupBreakpoint, ChoiceGroupOrientation } from '../composables/useChoiceGroup.js';
 import type { DatepickerMode, DatepickerValue, DatepickerWeekStart } from '../utils/datepicker.js';
-import type { DecimalOption } from '../utils/number.js';
+import type { DecimalOption, NumberDisplayFormat, NumberDisplayFormatter } from '../utils/number.js';
 import type { TableRowKeyGetter } from '../utils/table-selection.js';
 import type { TextMask } from '../utils/text-mask.js';
 import type { CheckboxGroupOption, RadioGroupOption } from './choice.js';
@@ -96,10 +96,17 @@ interface InputNumberOwnProps {
     skeleton?: boolean;
     /** 是否顯示載入中，於最右側顯示轉圈圖示並停用輸入；數字與單位往左讓出圖示空間 */
     loading?: boolean;
-    /** 單位，true 顯示「元」，字串顯示傳入文字，預設不顯示 */
+    /**
+     * 單位，字串顯示傳入文字，false 不顯示；true 顯示格式對應的單位（千元金額為「千元」，其他為「元」）。
+     * 未設定時依 format：yuan、yuanComma 顯示「元」，kiloYuan、kiloYuanComma 顯示「千元」，其他不顯示。
+     */
     unit?: boolean | string;
-    /** 是否在離開輸入框後顯示千分位，預設開啟。 */
-    thousandSeparator?: boolean;
+    /**
+     * 離開輸入框後的顯示格式，預設 comma（千分位 123,456,789）；聚焦時一律改為不含格式的編輯文字。
+     * plain 不格式化；yuan 為元金額，以兆、億、萬分段（1 億 2345 萬 6789）；kiloYuan 為千元金額（123456 顯示 1 億 2345 萬 6）；
+     * yuanComma、kiloYuanComma 另在每段內加千分位（1 億 2,345 萬 6,789）；函式收到綁定值與顯示用的小數設定，回傳顯示文字。
+     */
+    format?: NumberDisplayFormat | NumberDisplayFormatter;
     /** 是否允許小數或指定小數位數，預設 false；固定精度最多 100 位。 */
     decimal?: DecimalOption;
     /** 每次增減的量（按鈕、方向鍵），預設 1；小數位數超過 decimal 允許的位數時依 decimal 四捨五入並警告。 */

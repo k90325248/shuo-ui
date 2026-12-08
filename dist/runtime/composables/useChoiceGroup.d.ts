@@ -42,11 +42,11 @@ export declare const getChoiceGroupUi: ({ orientation, grid, loading, card, indi
 };
 /** 共用單選與複選群組的響應式排列及整個選項的文字提示。 */
 export declare const useChoiceGroup: (props: ChoiceGroupOptions) => {
-    resolvedOrientation: any;
-    tooltipReference: any;
-    tooltipText: any;
-    isTruncated: any;
-    tooltipOpen: any;
+    resolvedOrientation: import("vue").ComputedRef<"horizontal" | "vertical">;
+    tooltipReference: import("vue").ShallowRef<HTMLElement | undefined, HTMLElement | undefined>;
+    tooltipText: import("vue").Ref<string, string>;
+    isTruncated: import("vue").Ref<boolean, boolean>;
+    tooltipOpen: import("vue").Ref<boolean, boolean>;
     showOptionTooltip: (event: PointerEvent | FocusEvent) => void;
     prepareOptionTooltip: (event: PointerEvent) => void;
     closeTooltip: (event?: Event) => void;

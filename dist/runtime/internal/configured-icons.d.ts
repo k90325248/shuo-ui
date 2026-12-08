@@ -1,4 +1,6 @@
 import type { ShuoComponentDefaults } from '../types/component-defaults.js';
+/** 元件庫內使用的圖示（Lucide），Nuxt 模組與 Vite 外掛都加入 client bundle。 */
+export declare const SHUO_ICONS: string[];
 /** 全站預設值中的圖示名稱（白名單內以 icon 結尾的 prop），供模組加入 client bundle；ui 內的 class 與空字串不列入。 */
 export declare const collectConfiguredIcons: (components: ShuoComponentDefaults) => string[];
 /**

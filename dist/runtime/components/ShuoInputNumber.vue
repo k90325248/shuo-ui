@@ -123,11 +123,16 @@
 </template>
 
 <script setup>
+import { computed, getCurrentInstance, inject, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { useAppConfig } from "#imports";
+import UButton from "@nuxt/ui/components/Button.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import UInput from "@nuxt/ui/components/Input.vue";
 import { tv } from "@nuxt/ui/utils/tv";
 import { mergeUi } from "../utils/ui";
 import { useShuoMessages } from "../internal/useShuoLocale";
 import { vSkeleton } from "../directives/skeleton";
-import { formatNumberDisplay, getDecimalPlaces, toNumberText } from "../utils/number";
+import { formatNumberAs, resolveInputDisplayDecimal, toNumberText } from "../utils/number";
 import { isNumberDraft, mapNumberInputPosition } from "../utils/number-input";
 import { canStepNumber, resolveNumberStep, stepNumber } from "../utils/number-step";
 import { formOptionsInjectionKey } from "@nuxt/ui/composables";
@@ -181,7 +186,7 @@ const props = defineProps({
   skeleton: { type: Boolean, required: false },
   loading: { type: Boolean, required: false },
   unit: { type: [Boolean, String], required: false, default: BUILT_IN_DEFAULTS.inputNumber.unit },
-  thousandSeparator: { type: Boolean, required: false, default: BUILT_IN_DEFAULTS.inputNumber.thousandSeparator },
+  format: { type: [String, Function], required: false, default: BUILT_IN_DEFAULTS.inputNumber.format },
   decimal: { type: [Boolean, Number], required: false, default: false },
   step: { type: Number, required: false, default: void 0 },
   min: { type: Number, required: false, default: void 0 },
@@ -197,8 +202,9 @@ const resolved = useShuoComponentProps("inputNumber", props);
 const controlSize = useControlSize("inputNumber", props);
 const instance = getCurrentInstance();
 const formOptions = inject(formOptionsInjectionKey, void 0);
+const formatDisplay = (value) => formatNumberAs(value, resolved.format, resolveInputDisplayDecimal(value, props.decimal));
 const focused = ref(false);
-const inputValue = ref(formatNumberDisplay(modelValue.value, props.decimal, resolved.thousandSeparator));
+const inputValue = ref(formatDisplay(modelValue.value));
 let pendingInput;
 let pointerSelecting = false;
 let editTimer;
@@ -210,7 +216,14 @@ const leading = useTemplateRef("leading");
 const leadingWidth = ref(0);
 let repeatTimer;
 const messages = useShuoMessages();
-const unitText = computed(() => resolved.unit === true ? messages.value.inputNumber.unit : resolved.unit || "");
+const unitText = computed(() => {
+  const format = resolved.format;
+  const kilo = format === "kiloYuan" || format === "kiloYuanComma";
+  const unit = resolved.unit ?? (kilo || format === "yuan" || format === "yuanComma");
+  if (typeof unit === "string") return unit;
+  if (!unit) return "";
+  return kilo ? messages.value.inputNumber.kiloUnit : messages.value.inputNumber.unit;
+});
 const inputUi = computed(() => {
   const {
     suffix: _suffix,
@@ -309,7 +322,7 @@ const onInput = (event) => {
   const input = event.target;
   if (!(input instanceof HTMLInputElement)) return;
   const value = input.value;
-  if (isNumberDraft(value, props.decimal)) return;
+  if (isNumberDraft(value, props.decimal, inputValue.value)) return;
   const cursor = input.selectionStart ?? inputValue.value.length;
   const offset = value.length - inputValue.value.length;
   input.value = inputValue.value;
@@ -330,11 +343,7 @@ const onBlur = () => {
   pendingInput = void 0;
   clearPendingSelection();
   focused.value = false;
-  const places = getDecimalPlaces(props.decimal);
-  if (modelValue.value != null && places !== void 0) {
-    modelValue.value = Number(modelValue.value.toFixed(places));
-  }
-  inputValue.value = formatNumberDisplay(modelValue.value, props.decimal, resolved.thousandSeparator);
+  inputValue.value = formatDisplay(modelValue.value);
 };
 const stepBy = (count) => {
   if (interactionDisabled.value) return false;
@@ -412,9 +421,9 @@ watch(
   },
   { immediate: true }
 );
-watch([modelValue, () => props.decimal, () => resolved.thousandSeparator], ([value], previous) => {
+watch([modelValue, () => props.decimal, () => resolved.format], ([value], previous) => {
   if (!focused.value) {
-    inputValue.value = formatNumberDisplay(value, props.decimal, resolved.thousandSeparator);
+    inputValue.value = formatDisplay(value);
   } else if (value !== parseNumber(inputValue.value) || props.decimal !== previous[1]) {
     inputValue.value = toNumberText(value);
   }

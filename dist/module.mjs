@@ -4,31 +4,9 @@ import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { defaultTheme } from '../dist/runtime/theme.js';
-import { collectConfiguredIcons, toBundleIconName, filterInstalledIcons } from '../dist/runtime/internal/configured-icons.js';
+import { P as PUBLIC_IMPORTS } from './shared/ui.Xi4FGCq4.mjs';
+import { collectConfiguredIcons, toBundleIconName, filterInstalledIcons, SHUO_ICONS } from '../dist/runtime/internal/configured-icons.js';
 
-const PUBLIC_IMPORTS = {
-  "validation": ["requiredText", "requiredNumber", "requiredArray", "optionalEmail", "optionalNonNegativeNumber"],
-  "date": ["formatDateDisplay", "parseDateValue"],
-  "number": ["formatNumberDisplay"],
-  "phone": ["splitPhone", "joinPhone"],
-  "months": ["splitMonths", "combineMonths"],
-  "component-defaults": ["resolveShuoDefault", "getShuoComponentDefaults"]
-};
-
-const ICONS = [
-  "lucide:calendar",
-  "lucide:chevron-down",
-  "lucide:chevron-up",
-  "lucide:circle-alert",
-  "lucide:clock",
-  "lucide:download",
-  "lucide:eye",
-  "lucide:eye-off",
-  "lucide:list",
-  "lucide:paperclip",
-  "lucide:search",
-  "lucide:x"
-];
 const module$1 = defineNuxtModule({
   meta: {
     name: "@shuo/ui",
@@ -51,12 +29,6 @@ const module$1 = defineNuxtModule({
   setup(options, nuxt) {
     const { resolve } = createResolver(import.meta.url);
     const runtime = resolve("./runtime");
-    nuxt.options.imports.transform ||= {};
-    nuxt.options.imports.transform.include ||= [];
-    nuxt.options.imports.transform.include.push(
-      /[\\/]@shuo[\\/]ui[\\/]dist[\\/]runtime[\\/]/,
-      new RegExp(runtime.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    );
     nuxt.options.alias["#shuo-ui"] = runtime;
     const componentsDir = resolve("./runtime/components");
     for (const file of readdirSync(componentsDir).filter((name) => name.endsWith(".vue"))) {
@@ -75,8 +47,8 @@ const module$1 = defineNuxtModule({
       locales: options.locales,
       components: options.components
     });
-    addPlugin(resolve("./runtime/plugin"));
-    if (options.toastPauseFix) addPlugin({ src: resolve("./runtime/toast-pause-fix.client"), mode: "client" });
+    addPlugin(resolve("./runtime/nuxt/plugin"));
+    if (options.toastPauseFix) addPlugin({ src: resolve("./runtime/nuxt/toast-pause-fix.client"), mode: "client" });
     if (options.css) nuxt.options.css.push(resolve("./runtime/assets/css/shuo-ui.css"));
     if (options.theme)
       nuxt.options.appConfig.ui = defu(
@@ -99,7 +71,7 @@ const module$1 = defineNuxtModule({
     iconOptions.icon.clientBundle.icons = [
       .../* @__PURE__ */ new Set([
         ...iconOptions.icon.clientBundle.icons ?? [],
-        ...filterInstalledIcons([...ICONS, ...configured], hasCollection)
+        ...filterInstalledIcons([...SHUO_ICONS, ...configured], hasCollection)
       ])
     ];
     nuxt.options.build.transpile.push("@vuepic/vue-datepicker");

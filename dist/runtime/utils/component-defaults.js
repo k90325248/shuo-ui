@@ -1,8 +1,9 @@
 import { COMPONENT_DEFAULT_KEYS } from "../types/component-defaults.js";
 import { DEFAULT_DATE_SEPARATOR } from "./date.js";
+import { NUMBER_DISPLAY_FORMATS } from "./number.js";
 export const BUILT_IN_DEFAULTS = {
   inputText: { size: "lg", hideMaskToggle: false, revealIcon: "i-lucide-eye", concealIcon: "i-lucide-eye-off" },
-  inputNumber: { size: "lg", unit: false, thousandSeparator: true, buttons: false, orientation: "horizontal" },
+  inputNumber: { size: "lg", unit: void 0, format: "comma", buttons: false, orientation: "horizontal" },
   textarea: { size: "lg", autoresize: void 0, rows: void 0, maxrows: void 0, fixed: void 0 },
   file: {
     size: "lg",
@@ -93,6 +94,12 @@ export const setShuoComponentDefaults = (defaults = {}, warn = console.warn) => 
       if (name === "inputNumber" && key === "unit" && typeof value !== "boolean") {
         warn(
           `[ShuoUI] components.inputNumber.unit \u53EA\u63A5\u53D7 boolean\uFF0C\u55AE\u4F4D\u6587\u5B57\u8ACB\u8A2D\u5B9A messages.inputNumber.unit\uFF0C\u5DF2\u5FFD\u7565\uFF1A${String(value)}`
+        );
+        continue;
+      }
+      if (name === "inputNumber" && key === "format" && !NUMBER_DISPLAY_FORMATS.includes(value)) {
+        warn(
+          `[ShuoUI] components.inputNumber.format \u53EA\u63A5\u53D7 ${NUMBER_DISPLAY_FORMATS.join("\u3001")}\uFF0C\u81EA\u8A02\u51FD\u5F0F\u8ACB\u50B3\u5728\u5143\u4EF6\u7684 format\uFF0C\u5DF2\u5FFD\u7565\uFF1A${String(value)}`
         );
         continue;
       }

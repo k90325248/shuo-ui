@@ -78,6 +78,10 @@
 </template>
 
 <script setup>
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from "vue";
+import UCheckbox from "@nuxt/ui/components/Checkbox.vue";
+import USkeleton from "@nuxt/ui/components/Skeleton.vue";
+import UTable from "@nuxt/ui/components/Table.vue";
 import { useMessageDefault, useShuoMessages } from "../internal/useShuoLocale";
 import { BUILT_IN_DEFAULTS } from "../utils/component-defaults";
 import {

@@ -41,6 +41,21 @@ formatNumberDisplay(1234.5, false); // '1,235'
 formatNumberDisplay(null); // ''
 ```
 
+```ts
+formatYuanDisplay(value: number | null | undefined, decimal?: boolean | number, thousandSeparator?: boolean): string // amount in NTD
+formatKiloYuanDisplay(value: number | null | undefined, decimal?: boolean | number, thousandSeparator?: boolean): string // amount in thousands of NTD
+```
+
+```ts
+formatYuanDisplay(123456789); // '1 億 2345 萬 6789'
+formatYuanDisplay(90000000); // '9000 萬' (empty units are left out)
+formatYuanDisplay(12345.67); // '1 萬 2345.67' (decimals on the last group)
+formatKiloYuanDisplay(123456); // '1 億 2345 萬 6' (6 thousand)
+formatYuanDisplay(123456789, true, true); // '1 億 2,345 萬 6,789' (separators inside each group, off by default)
+```
+
+These match `ShuoInputNumber`'s `format`: `comma` = `formatNumberDisplay`, `plain` = `formatNumberDisplay(v, d, false)`, `yuan` / `yuanComma` = `formatYuanDisplay(v, d, false / true)`, `kiloYuan` / `kiloYuanComma` = `formatKiloYuanDisplay(v, d, false / true)`. No currency label is added.
+
 `decimal` defaults to `true` here (keep decimals), unlike `ShuoInputNumber` whose `decimal` defaults to `false`.
 
 ## Phone

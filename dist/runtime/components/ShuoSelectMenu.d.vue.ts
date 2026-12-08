@@ -12,8 +12,8 @@ declare const __VLS_export: <T extends SelectMenuItem[], VK extends GetItemKeys<
         __VLS_PROPS_FALLBACK: infer P;
     } ? P : {});
     expose: (exposed: import("vue").ShallowUnwrapRef<{
-        triggerRef: any;
-        viewportRef: any;
+        triggerRef: import("vue").ComputedRef<HTMLButtonElement | null>;
+        viewportRef: import("vue").ComputedRef<HTMLDivElement | null>;
     }>) => void;
     attrs: any;
     slots: USelectMenuSlots<T, VK, M, Omit<import("@nuxt/ui").ModelModifiers, "lazy">, false, import("@nuxt/ui").NestedItem<T>>;

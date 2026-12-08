@@ -69,6 +69,8 @@
 </template>
 
 <script setup>
+import { computed, ref, useTemplateRef, watch } from "vue";
+import USelectMenu from "@nuxt/ui/components/SelectMenu.vue";
 import { tv } from "@nuxt/ui/utils/tv";
 import { mergeUi } from "../utils/ui";
 import { getByPath } from "../utils/get-by-path";

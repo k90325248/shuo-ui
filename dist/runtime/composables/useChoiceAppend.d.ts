@@ -10,7 +10,7 @@ export declare const useChoiceAppend: (root: () => HTMLElement | null | undefine
     /** 選項或文字變動時重新同步無障礙名稱。 */
     source: () => unknown;
 }) => {
-    formDisabled: any;
+    formDisabled: import("vue").ComputedRef<boolean>;
     onAppendClick: (event: MouseEvent) => void;
     activate: (labelId: string) => void | undefined;
 };

@@ -58,6 +58,10 @@
 </template>
 
 <script setup>
+import { computed, useId, useTemplateRef } from "vue";
+import { useAppConfig } from "#imports";
+import UCheckbox from "@nuxt/ui/components/Checkbox.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
 import { useTruncatedText } from "../composables/useTruncatedText";
 import { useMessageDefault } from "../internal/useShuoLocale";
 import { vSkeleton } from "../directives/skeleton";

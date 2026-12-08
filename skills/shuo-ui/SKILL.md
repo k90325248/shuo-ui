@@ -1,22 +1,22 @@
 ---
 name: shuo-ui
-description: Build forms, query pages and result lists with Shuo UI (@shuo/ui), a Nuxt module of form components built on Nuxt UI v4. Use when writing or editing Vue/Nuxt code that uses Shuo components (ShuoInputText, ShuoInputNumber, ShuoSelectMenu, ShuoDatepicker, ShuoQueryCard, ShuoListCard, ShuoTable and others), Shuo validation rules (requiredText, requiredNumber, requiredArray), or the shuoUi options in nuxt.config.ts.
+description: Build forms, query pages and result lists with Shuo UI (@shuo/ui), a library of form components built on Nuxt UI v4 for Nuxt and plain Vue (Vite) projects. Use when writing or editing Vue/Nuxt code that uses Shuo components (ShuoInputText, ShuoInputNumber, ShuoSelectMenu, ShuoDatepicker, ShuoQueryCard, ShuoListCard, ShuoTable and others), Shuo validation rules (requiredText, requiredNumber, requiredArray), or the shuoUi options in nuxt.config.ts, vite.config.ts or app.use.
 ---
 
 # Shuo UI
 
-Shuo UI (`@shuo/ui`) is a Nuxt module of form components built on [Nuxt UI](https://ui.nuxt.com) v4. Components start with `Shuo`, are auto-imported, and are meant to be used inside Nuxt UI's `UForm` + `UFormField` with Valibot schemas. Texts default to Traditional Chinese (`zh-TW`) with English built in, and dates display ROC (Minguo) years by default while binding Gregorian strings.
+Shuo UI (`@shuo/ui`) is a library of form components built on [Nuxt UI](https://ui.nuxt.com) v4, shipped as a Nuxt module and also usable in plain Vue projects built with Vite. Components start with `Shuo`, are auto-imported, and are meant to be used inside Nuxt UI's `UForm` + `UFormField` with Valibot schemas. Texts default to Traditional Chinese (`zh-TW`) with English built in, and dates display ROC (Minguo) years by default while binding Gregorian strings.
 
 ## References
 
 Load these on demand, based on the task:
 
-| File                                                       | Load when                                                                          |
-| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [references/components.md](references/components.md)       | Using any component: v-model types, key props, slots, exposed refs, gotchas        |
-| [references/forms.md](references/forms.md)                 | Writing forms, validation schemas, or the query + result list page pattern         |
-| [references/configuration.md](references/configuration.md) | Editing `shuoUi` in `nuxt.config.ts`: site-wide defaults, locales, messages, theme |
-| [references/utilities.md](references/utilities.md)         | Formatting dates, numbers, phones or months for display, or reading defaults       |
+| File                                                       | Load when                                                                    |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| [references/components.md](references/components.md)       | Using any component: v-model types, key props, slots, exposed refs, gotchas  |
+| [references/forms.md](references/forms.md)                 | Writing forms, validation schemas, or the query + result list page pattern   |
+| [references/configuration.md](references/configuration.md) | Editing `shuoUi` options: site-wide defaults, locales, messages, theme       |
+| [references/utilities.md](references/utilities.md)         | Formatting dates, numbers, phones or months for display, or reading defaults |
 
 The full documentation is online, with every page available as markdown (append `.md` to a page URL):
 
@@ -28,7 +28,7 @@ Fetch the page of a component when you need its full props table or more example
 ## Setup
 
 ```bash
-pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add github:k90325248/shuo-ui#v4.0.0
 pnpm add valibot              # only if the project writes its own Valibot schemas
 pnpm add @iconify-json/lucide # recommended: bundles the built-in icons
 ```
@@ -47,6 +47,25 @@ export default defineNuxtConfig({
 ```
 
 The app must be wrapped in `<UApp>` (toasts and tooltips depend on it).
+
+In a plain Vue (Vite) project, check `vite.config.ts` for `@shuo/ui/vite` instead of `nuxt.config.ts`. Install `@nuxt/ui` too, use the same CSS (imported from `main.ts`), and do not add Nuxt UI's `ui()` plugin, because `shuoUi()` already includes it:
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({ plugins: [vue(), shuoUi()] });
+```
+
+```ts [src/main.ts]
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
+
+createApp(App).use(ui).use(shuoUi).mount('#app'); // locale, messages, components go in app.use(shuoUi, { ... })
+```
+
+Components and utilities are auto-imported the same way, in templates too. The `#shuo-ui` type alias is Nuxt-only; in plain Vue import types from `@shuo/ui/runtime/types/components.js` (or `pagination.js`, `component-defaults.js`).
 
 ## Components
 
@@ -79,7 +98,7 @@ The app must be wrapped in `<UApp>` (toasts and tooltips depend on it).
 5. **Dates bind Gregorian strings** (`'2026/09/20'`, separator `/` by default, `separator="-"` for `YYYY-MM-DD` APIs). `roc` only changes the display. A value that does not match `mode` and `separator` is cleared with a console warning.
 6. **Use `loading` for a field doing its own work** (fetching options), and **`skeleton`** while the page's data has not arrived yet.
 7. **Pagination is server-side.** `ShuoListCard` emits `page-change` with `{ PageNumber, PageSize }`; the page queries the back end and then updates `data`, `total` and `page`.
-8. **Display helpers are auto-imported**: `formatDateDisplay`, `formatNumberDisplay`, `splitMonths`, `splitPhone` and others. Use them in table cells instead of writing formatters, and never write formatted strings back into the data.
+8. **Display helpers are auto-imported**: `formatDateDisplay`, `formatNumberDisplay`, `formatYuanDisplay`, `splitMonths`, `splitPhone` and others. Use them in table cells instead of writing formatters, and never write formatted strings back into the data.
 9. **Do not add props that do not exist.** `ShuoInputNumber`'s `min` / `max` only limit its step buttons and arrow keys (still validate ranges in the schema); `ShuoDatepicker` has no `color` (use `state`); checkboxes and checkbox groups do not support `variant`, `indicator` or `highlight`; `ShuoRadioGroup` supports `variant` (`list`, `card`) and `indicator`, but not `table` or `highlight`.
 10. **Types** come from the `#shuo-ui` alias, for example `import type { PageRequest } from '#shuo-ui/types/pagination'`.
 

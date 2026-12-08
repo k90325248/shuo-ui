@@ -1,3 +1,4 @@
+import { computed, inject, watch } from "vue";
 import { formOptionsInjectionKey } from "@nuxt/ui/composables";
 const INTERACTIVE_SELECTOR = "input, textarea, select, button, a[href], [contenteditable], [tabindex]";
 export const useChoiceAppend = (root, options) => {

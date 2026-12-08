@@ -1,8 +1,7 @@
 import type { ComponentInternalInstance, ComputedRef } from 'vue';
-import type { InputProps } from '@nuxt/ui';
 import type { ShuoComponentName } from '../types/component-defaults.js';
-/** 元件尺寸 */
-export type ControlSize = NonNullable<InputProps['size']>;
+/** 元件尺寸，與 Nuxt UI 內建的尺寸相同。 */
+export type ControlSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /** 元件實例上的 provide 資料；Vue 未公開此欄位的型別。 */
 type InstanceWithProvides = ComponentInternalInstance & {
     provides?: Record<PropertyKey, unknown>;
@@ -21,6 +20,6 @@ export declare const findProvider: (instance: ComponentInternalInstance | null, 
  *   已呼叫 `useFormField` 的元件也用同一個工具，inject 讀的是父層的設定，不受自己 provide 的影響。
  */
 export declare const useControlSize: (name: ShuoComponentName, props: {
-    size?: InputProps["size"];
+    size?: unknown;
 }) => ComputedRef<ControlSize>;
 export {};

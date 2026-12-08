@@ -1,3 +1,4 @@
+import { onMounted, ref } from "vue";
 const touchModality = ref(false);
 let installed = false;
 const onPointer = (event) => {

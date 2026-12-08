@@ -50,6 +50,8 @@
 </template>
 
 <script setup>
+import { computed, ref, useTemplateRef } from "vue";
+import USwitch from "@nuxt/ui/components/Switch.vue";
 import { tv } from "@nuxt/ui/utils/tv";
 import { useTruncatedText } from "../composables/useTruncatedText";
 import { vSkeleton } from "../directives/skeleton";

@@ -21,7 +21,7 @@ export default {
       downloadFailedTitle: "Download failed",
       downloadFailedDescription: "Please try again later."
     },
-    inputNumber: { unit: "NTD", increment: "Increment", decrement: "Decrement" },
+    inputNumber: { unit: "NTD", kiloUnit: "thousand NTD", increment: "Increment", decrement: "Decrement" },
     inputText: { hide: "Hide content", show: "Show content" },
     phone: { areaCode: "Area code", number: "Phone number" },
     months: { total: "Total months", years: "Years", months: "Months", yearUnit: "yr", monthUnit: "mo" },

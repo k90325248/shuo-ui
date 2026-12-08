@@ -72,6 +72,12 @@
 </template>
 
 <script setup>
+import { computed, nextTick, useId, useTemplateRef } from "vue";
+import { useAppConfig } from "#imports";
+import UButton from "@nuxt/ui/components/Button.vue";
+import UCard from "@nuxt/ui/components/Card.vue";
+import UForm from "@nuxt/ui/components/Form.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
 import { useMessageDefault, useShuoMessages } from "../internal/useShuoLocale";
 import { tv } from "@nuxt/ui/utils/tv";
 import { mergeUi } from "../utils/ui";

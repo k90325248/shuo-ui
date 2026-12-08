@@ -22,7 +22,7 @@ export default {
       downloadFailedTitle: "\u6A94\u6848\u4E0B\u8F09\u5931\u6557",
       downloadFailedDescription: "\u8ACB\u7A0D\u5F8C\u518D\u8A66\u3002"
     },
-    inputNumber: { unit: "\u5143", increment: "\u589E\u52A0", decrement: "\u6E1B\u5C11" },
+    inputNumber: { unit: "\u5143", kiloUnit: "\u5343\u5143", increment: "\u589E\u52A0", decrement: "\u6E1B\u5C11" },
     inputText: { hide: "\u96B1\u85CF\u5167\u5BB9", show: "\u986F\u793A\u5167\u5BB9" },
     phone: { areaCode: "\u5340\u78BC", number: "\u96FB\u8A71\u865F\u78BC" },
     months: { total: "\u7E3D\u6708\u6578", years: "\u5E74\u6578", months: "\u6708\u6578", yearUnit: "\u5E74", monthUnit: "\u6708" },

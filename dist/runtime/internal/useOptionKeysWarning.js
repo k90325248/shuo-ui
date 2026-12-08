@@ -1,6 +1,7 @@
+import { watch } from "vue";
 import { describeOptionKeySource, warnMissingOptionKeys } from "./option-keys.js";
 export const useOptionKeysWarning = (component, name, source, sourceOf) => {
-  if (!import.meta.dev) return;
+  if (!import.meta.env?.DEV) return;
   const warned = /* @__PURE__ */ new Set();
   watch(
     source,

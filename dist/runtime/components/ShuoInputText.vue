@@ -81,6 +81,11 @@
 </template>
 
 <script setup>
+import { computed, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from "vue";
+import { useAppConfig } from "#imports";
+import UButton from "@nuxt/ui/components/Button.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import UInput from "@nuxt/ui/components/Input.vue";
 import { useShuoMessages } from "../internal/useShuoLocale";
 import { vSkeleton } from "../directives/skeleton";
 import { getMaskCount, splitMaskedText } from "../utils/text-mask";

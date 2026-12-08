@@ -9,7 +9,8 @@
 </template>
 
 <script setup>
-import { mergeProps } from "vue";
+import UTooltip from "@nuxt/ui/components/Tooltip.vue";
+import { computed, mergeProps, onBeforeUnmount, ref, useAttrs } from "vue";
 import { BUILT_IN_DEFAULTS } from "../utils/component-defaults";
 import { useShuoComponentProps } from "../internal/useShuoComponentProps";
 import { usePointerModality } from "../internal/pointer-modality";

@@ -1,8 +1,9 @@
 import type { CheckboxGroupProps, CheckboxProps, DatepickerProps, FileProps, InfoTooltipProps, InputNumberProps, InputTextProps, ListCardProps, MonthsProps, PhoneProps, QueryCardProps, ShuoTableProps, SwitchProps, RadioGroupProps, SelectMenuProps, TextareaProps, TooltipProps } from './components.js';
+import type { NumberDisplayFormat } from '../utils/number.js';
 /** 可設定全站預設值的 prop 白名單；型別與執行時過濾共用這份清單。 */
 export declare const COMPONENT_DEFAULT_KEYS: {
     readonly inputText: readonly ["size", "hideMaskToggle", "revealIcon", "concealIcon"];
-    readonly inputNumber: readonly ["size", "unit", "thousandSeparator", "buttons", "orientation"];
+    readonly inputNumber: readonly ["size", "unit", "format", "buttons", "orientation"];
     readonly textarea: readonly ["size", "autoresize", "rows", "maxrows", "fixed"];
     readonly file: readonly ["size", "clear", "clearIcon", "downloadIcon", "selectIcon"];
     readonly months: readonly ["size"];
@@ -66,10 +67,12 @@ type PickDefaults<C extends ShuoComponentName> = {
 };
 /** 全站設定的型別和 prop 不同的項目 */
 interface ShuoComponentDefaultsOverrides {
-    /** 數字輸入：`unit` 只決定預設是否顯示單位，文字來自 `messages.inputNumber.unit` */
+    /** 數字輸入：`unit` 只決定預設是否顯示單位，文字來自 `messages.inputNumber`；`format` 只能設定內建格式，自訂函式請傳在元件上 */
     inputNumber: {
         /** 是否顯示單位 */
         unit?: boolean;
+        /** 顯示格式 */
+        format?: NumberDisplayFormat;
     };
     /** 下拉選單：prop 型別 `GetItemKeys<T>` 依選項推導，全站設定沒有選項可推導，改為字串 */
     selectMenu: {

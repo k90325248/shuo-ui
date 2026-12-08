@@ -1,6 +1,6 @@
 # @shuo/ui
 
-基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件庫，以 Nuxt Module 提供。包含 11 個表單輸入元件、查詢條件卡片、清單卡片、表格、資訊提示與提示，並附 Valibot 驗證規則與日期、數字等工具函式。
+基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件庫，以 Nuxt Module 提供，也能用在以 Vite 建置的一般 Vue 專案。包含 11 個表單輸入元件、查詢條件卡片、清單卡片、表格、資訊提示與提示，並附 Valibot 驗證規則與日期、數字等工具函式。
 
 - 預設繁體中文，內建英文，跟隨 Nuxt UI 的語系（`<UApp :locale>`）切換；文案可依語系覆寫
 - 樣式使用 Nuxt UI 語意色與 CSS 變數，顏色與主題由使用的專案決定
@@ -9,29 +9,32 @@
 
 ## 需求
 
-| 套件       | 版本      |
-| ---------- | --------- |
-| Nuxt       | `^4.6.2`  |
-| `@nuxt/ui` | `^4.12.2` |
+| 套件       | 版本                                 |
+| ---------- | ------------------------------------ |
+| `@nuxt/ui` | `^4.12.2`                            |
+| Nuxt       | `^4.6.2`（Nuxt 專案）                |
+| Vue、Vite  | `^3.5.0`、`>=7.0.0`（一般 Vue 專案） |
 
 `date-fns`、`valibot`、`@vuepic/vue-datepicker` 等執行期依賴會隨套件一併安裝。
 
 ## 安裝
 
 ```bash
-pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add github:k90325248/shuo-ui#v4.0.0
 ```
 
 指定 tag 以固定版本；升級時改成新的 tag 即可，升級前請先看[更新說明](https://github.com/k90325248/shuo-ui/releases)。其他套件管理工具：
 
 ```bash
-npm install github:k90325248/shuo-ui#v3.3.2
-yarn add github:k90325248/shuo-ui#v3.3.2
+npm install github:k90325248/shuo-ui#v4.0.0
+yarn add github:k90325248/shuo-ui#v4.0.0
 ```
 
-建議一併安裝 lucide 圖示集（`pnpm add @iconify-json/lucide`），元件內建的圖示會打包進網站；沒有安裝時圖示改由 `@nuxt/icon` 在執行時載入。
+建議一併安裝 lucide 圖示集（`pnpm add @iconify-json/lucide`），元件內建的圖示會打包進網站；沒有安裝時圖示改在執行時從 Iconify 載入。`@nuxt/ui` 也要安裝在專案中。
 
-啟用模組（`@nuxt/ui` 須一併安裝並在 `modules` 中）：
+### Nuxt 專案
+
+啟用模組（`@nuxt/ui` 須一併放在 `modules` 中）：
 
 ```ts
 // nuxt.config.ts
@@ -50,6 +53,36 @@ export default defineNuxtConfig({
 ```
 
 最後一行讓 Tailwind 掃描元件庫內使用的 class（Tailwind 預設不掃描 `node_modules`）。**沒有這行，部分樣式（例如載入中圖示大小、排版）不會生效。**
+
+### 一般 Vue 專案（Vite）
+
+`shuoUi()` 已包含 Nuxt UI 的 Vite 外掛，不要再另外加入 Nuxt UI 的 `ui()`：
+
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [vue(), shuoUi()]
+});
+```
+
+```ts
+// src/main.ts
+import './assets/main.css'; // 內容與上方 Nuxt 專案的 CSS 相同
+import { createApp } from 'vue';
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
+import App from './App.vue';
+
+createApp(App).use(ui).use(shuoUi).mount('#app');
+```
+
+最外層包上 `<UApp>`。語系、文案與全站預設值寫在 `app.use(shuoUi, { ... })`，詳見文件網站的[安裝](https://k90325248.github.io/shuo-ui/zh-tw/getting-started/overview/installation)。
+
+### Valibot
 
 在自己的程式碼中 `import * as v from 'valibot'` 撰寫 schema 時，請在專案另外安裝 `valibot`（pnpm 不會讓專案直接引用套件的依賴）：
 

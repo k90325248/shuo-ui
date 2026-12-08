@@ -9,8 +9,8 @@ export declare const BUILT_IN_DEFAULTS: {
     };
     inputNumber: {
         size: "lg";
-        unit: false;
-        thousandSeparator: true;
+        unit: undefined;
+        format: "comma";
         buttons: false;
         orientation: "horizontal";
     };
@@ -114,7 +114,7 @@ export declare const BUILT_IN_DEFAULTS: {
 export type ResolvedShuoDefault<C extends ShuoComponentName, K extends keyof ShuoComponentDefaultsOf<C>> = undefined extends (typeof BUILT_IN_DEFAULTS)[C][K & keyof (typeof BUILT_IN_DEFAULTS)[C]] ? ShuoComponentDefaultsOf<C>[K] : Exclude<ShuoComponentDefaultsOf<C>[K], undefined>;
 /**
  * 套用全站元件預設值；由 Nuxt 外掛在啟動時呼叫，單元測試可直接呼叫。
- * 只保存白名單內且不是 `undefined` 的項目，白名單外的元件或 prop 忽略並警告；`inputNumber.unit` 只接受 boolean。
+ * 只保存白名單內且不是 `undefined` 的項目，白名單外的元件或 prop 忽略並警告；`inputNumber.unit` 只接受 boolean，`inputNumber.format` 只接受內建格式。
  */
 export declare const setShuoComponentDefaults: (defaults?: ShuoComponentDefaults, warn?: (message: string) => void) => void;
 /** 取得目前的全站元件預設值（只含使用端設定的項目，不含元件內建預設）。 */

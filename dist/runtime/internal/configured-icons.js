@@ -1,3 +1,17 @@
+export const SHUO_ICONS = [
+  "lucide:calendar",
+  "lucide:chevron-down",
+  "lucide:chevron-up",
+  "lucide:circle-alert",
+  "lucide:clock",
+  "lucide:download",
+  "lucide:eye",
+  "lucide:eye-off",
+  "lucide:list",
+  "lucide:paperclip",
+  "lucide:search",
+  "lucide:x"
+];
 export const collectConfiguredIcons = (components) => [
   ...new Set(
     Object.values(components).flatMap(

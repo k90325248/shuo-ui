@@ -63,6 +63,10 @@
 </template>
 
 <script setup>
+import { computed, useId, useTemplateRef } from "vue";
+import { useAppConfig } from "#imports";
+import UCheckboxGroup from "@nuxt/ui/components/CheckboxGroup.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
 import { vSkeleton } from "../directives/skeleton";
 import { mergeUi } from "../utils/ui";
 import { getChoiceGroupUi, useChoiceGroup } from "../composables/useChoiceGroup";

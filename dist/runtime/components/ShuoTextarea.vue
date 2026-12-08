@@ -35,6 +35,10 @@
 </template>
 
 <script setup>
+import { computed, useTemplateRef, watch } from "vue";
+import { useAppConfig } from "#imports";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import UTextarea from "@nuxt/ui/components/Textarea.vue";
 import { tv } from "@nuxt/ui/utils/tv";
 import { mergeUi } from "../utils/ui";
 import { vSkeleton } from "../directives/skeleton";

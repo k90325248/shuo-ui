@@ -81,6 +81,10 @@
 </template>
 
 <script setup>
+import { computed, useSlots } from "vue";
+import UCard from "@nuxt/ui/components/Card.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import UPagination from "@nuxt/ui/components/Pagination.vue";
 import { useMessageDefault, useShuoMessages } from "../internal/useShuoLocale";
 import { tv } from "@nuxt/ui/utils/tv";
 import ShuoTable from "./ShuoTable.vue";

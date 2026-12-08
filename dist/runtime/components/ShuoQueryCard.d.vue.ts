@@ -22,14 +22,14 @@ declare const __VLS_export: <S extends FormSchema>(__VLS_props: NonNullable<Awai
     } & {
         default?: (props: {
             state: import("@nuxt/ui").FormState<S> | undefined;
-            errors: any;
-            loading: any;
+            errors: import("@nuxt/ui").FormErrorWithId[];
+            loading: boolean;
         }) => any;
     } & {
         actions?: (props: {
             submit: () => Promise<void>;
             clear: () => Promise<void>;
-            loading: any;
+            loading: boolean;
         }) => any;
     };
     emit: (((evt: "error", event: FormErrorEvent) => void) & ((evt: "clear") => void) & ((evt: "submit", event: FormSubmitEvent<InferOutput<S>>) => void)) & ((event: "update:open", value: boolean) => void);

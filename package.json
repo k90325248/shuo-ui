@@ -1,6 +1,6 @@
 {
   "name": "@shuo/ui",
-  "version": "3.3.2",
+  "version": "4.0.0",
   "description": "Shuo UI：基於 Nuxt UI 的表單元件 Nuxt Module",
   "repository": "https://github.com/k90325248/shuo-ui",
   "license": "MIT",
@@ -9,6 +9,14 @@
     ".": {
       "types": "./dist/types.d.mts",
       "import": "./dist/module.mjs"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.mts",
+      "import": "./dist/vite.mjs"
+    },
+    "./vue-plugin": {
+      "types": "./dist/runtime/vue/plugin.d.ts",
+      "import": "./dist/runtime/vue/plugin.js"
     },
     "./runtime/*": "./dist/runtime/*",
     "./css": "./dist/runtime/assets/css/tailwind.css"
@@ -29,6 +37,16 @@
   },
   "peerDependencies": {
     "@nuxt/ui": "^4.12.2",
-    "nuxt": "^4.6.2"
+    "nuxt": "^4.6.2",
+    "vite": ">=7.0.0",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
   }
 }

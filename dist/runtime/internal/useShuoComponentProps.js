@@ -1,3 +1,4 @@
+import { getCurrentInstance } from "vue";
 import { getShuoComponentDefaults, resolveComponentProps } from "../utils/component-defaults.js";
 import { isPropDefined } from "./prop-defined.js";
 export const useShuoComponentProps = (name, props) => {

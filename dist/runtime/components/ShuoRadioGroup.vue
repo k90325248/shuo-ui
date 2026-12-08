@@ -75,6 +75,10 @@
 </template>
 
 <script setup>
+import { computed, useId, useTemplateRef, watch } from "vue";
+import { useAppConfig } from "#imports";
+import UIcon from "@nuxt/ui/components/Icon.vue";
+import URadioGroup from "@nuxt/ui/components/RadioGroup.vue";
 import { vSkeleton } from "../directives/skeleton";
 import { mergeUi } from "../utils/ui";
 import { getChoiceGroupUi, useChoiceGroup } from "../composables/useChoiceGroup";
