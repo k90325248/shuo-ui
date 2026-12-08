@@ -58,8 +58,8 @@ export default defineNuxtConfig({
 
       // inputNumber 數字輸入
       inputNumber: {
-        unit: true, // 單位文字來自 messages.inputNumber.unit（預設「元」）
-        thousandSeparator: true
+        unit: true, // 單位文字來自 messages.inputNumber（預設「元」，千元金額為「千元」）
+        format: 'comma' // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
       },
 
       // queryCard 查詢條件卡片
@@ -82,6 +82,12 @@ export default defineNuxtConfig({
   }
 });
 ```
+
+<tip>
+
+一般 Vue 專案寫在 `app.use(shuoUi, { components: { ... } })`，內容相同，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
+
+</tip>
 
 ## 可設定的項目
 
@@ -167,19 +173,19 @@ export default defineNuxtConfig({
         unit
       </code>
       
-      （<code>
-        false
+      （未設定時依 <code>
+        format
       </code>
       
       ，全站只接受 boolean）、<code>
-        thousandSeparator
+        format
       </code>
       
       （<code>
-        true
+        comma
       </code>
       
-      ）、<code>
+      ，全站只接受內建格式）、<code>
         buttons
       </code>
       
@@ -835,7 +841,7 @@ export default defineNuxtConfig({
 </tbody>
 </table>
 
-寫到白名單外的元件或 prop 時，`nuxt.config.ts` 會出現型別錯誤；未經型別檢查的值（例如環境變數）在執行時忽略並於主控台警告。
+寫到白名單外的元件或 prop 時，`nuxt.config.ts`（一般 Vue 專案為 `app.use`）會出現型別錯誤；未經型別檢查的值（例如環境變數）在執行時忽略並於主控台警告。
 
 ## 規則
 
@@ -843,12 +849,13 @@ export default defineNuxtConfig({
 - **ui 依 slot 合併**：全站設定 `radioGroup.ui.fieldset`、頁面傳 `:ui="{ item: '...' }"` 時兩者都生效；頁面也傳了 `fieldset` 時，以頁面的值取代全站值（不做 class 串接）。合併後再和元件內建樣式以 tailwind-merge 合併，同[單一元件的 `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#%E5%96%AE%E4%B8%80%E5%85%83%E4%BB%B6%E7%9A%84-ui-prop)。`queryCard.ui` 與 `listCard.ui` 的標題列部位（`bar`、`icon`、`title`、`headerRight`）與內建樣式相同，要統一兩張卡片的標題樣式時兩邊寫相同的值。
 - **其他值整個取代**：陣列（例如 `yearRange`）不和內建值串接。
 - **clear 另看必填欄位**：`selectMenu.clear`、`datepicker.clear`、`file.clear` 不影響包在 `required` 的 `UFormField` 內的元件，這些元件預設不顯示清除按鈕；頁面明確傳 `clear` 時仍優先。
-- `inputNumber.unit` 全站只決定「預設是否顯示單位」，只接受 `true`／`false`；單位文字由 `messages.inputNumber.unit` 決定。單一欄位仍可傳 `unit="件"` 或 `:unit="false"`。
+- `inputNumber.unit` 全站只決定「預設是否顯示單位」，只接受 `true`／`false`；單位文字由 `messages.inputNumber.unit`（千元金額為 `kiloUnit`）決定。未設定時依 `format`：金額格式預設顯示單位，其他不顯示。單一欄位仍可傳 `unit="件"` 或 `:unit="false"`。
+- `inputNumber.format` 全站只接受內建格式 `comma`、`plain`、`yuan`、`yuanComma`、`kiloYuan`、`kiloYuanComma`；自訂顯示函式請傳在元件上。
 - `labelKey`／`valueKey` 全站設定為 `{ Code, Name }` 後，某一頁的選項仍是 `{ label, value }` 時，在該元件明確傳 `label-key="label" value-key="value"`。單選與複選群組的綁定值仍為字串，後端代碼是數字時請先轉成字串。開發模式下選項缺少欄位時，主控台警告會註明欄位名稱來自明確傳入或全站設定（例如 `（來源：valueKey 為全站設定 components.selectMenu.valueKey）`）。
 
 <warning>
 
-設定經 `runtimeConfig.public` 傳到瀏覽器，必須可序列化成 JSON：**不能寫函式**（例如 `ui` 的 `(defaults) => string` 只能在單一元件使用），也不要放機密資料。執行時可用 `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` 環境變數覆寫，這是 Nuxt runtimeConfig 的既有行為。
+設定經 `runtimeConfig.public` 傳到瀏覽器，必須可序列化成 JSON：**不能寫函式**（例如 `ui` 的 `(defaults) => string` 只能在單一元件使用），也不要放機密資料。執行時可用 `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` 環境變數覆寫，這是 Nuxt runtimeConfig 的既有行為，一般 Vue 專案沒有這個覆寫方式。
 
 </warning>
 

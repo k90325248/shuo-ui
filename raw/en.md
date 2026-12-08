@@ -158,7 +158,7 @@ Site-wide defaults
 
 <template v-slot:description="">
 
-Size, display format, icons and more can be set once in `nuxt.config.ts`, while values passed explicitly on a component still win.
+Size, display format, icons and more can be set once in `nuxt.config.ts` (`app.use` in plain Vue projects), while values passed explicitly on a component still win.
 
 </template>
 </u-page-feature>

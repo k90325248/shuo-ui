@@ -1,8 +1,13 @@
 [
   {
+    "major": 4,
+    "version": "4.0.0",
+    "path": ""
+  },
+  {
     "major": 3,
     "version": "3.3.2",
-    "path": ""
+    "path": "v3/"
   },
   {
     "major": 2,

@@ -174,7 +174,7 @@ Shuo UI
 
 <template v-slot:description="">
 
-尺寸、顯示格式、圖示等可在 `nuxt.config.ts` 統一設定，元件上明確傳入的值仍然優先。
+尺寸、顯示格式、圖示等可在 `nuxt.config.ts`（一般 Vue 專案為 `app.use`）統一設定，元件上明確傳入的值仍然優先。
 
 </template>
 </u-page-feature>
@@ -6573,15 +6573,15 @@ const columns: TableColumn<Row>[] = [
 
 # InputNumber
 
-> 數字輸入，離開輸入框後顯示千分位，可指定小數位數、單位與增減按鈕。
+> 數字輸入，離開輸入框後顯示千分位或金額單位，可指定小數位數、單位與增減按鈕。
 
 `v-model: number | null`。
 
 ## 用法
 
-### 小數位數與千分位
+### 小數位數
 
-`decimal` 預設 `false`，只能輸入整數；正整數指定小數位數，`true` 不限位數。`thousand-separator` 預設 `true`，離開輸入框後顯示千分位；年份、代碼等不適合千分位的數字傳 `false`。
+`decimal` 預設 `false`，只能輸入整數；正整數指定小數位數，`true` 不限位數。
 
 <component-example name="input-number-decimal">
 
@@ -6589,9 +6589,184 @@ const columns: TableColumn<Row>[] = [
 
 </component-example>
 
-- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 捨入並補零，並顯示千分位。
+- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零，並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
 - 非數字字元與超過指定位數的小數無法輸入，貼上時也會還原；`decimal` 為 `false` 或 `0` 時不能輸入小數點。
-- 聚焦時改為不含千分位的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
+- `decimal` 只限制使用者的輸入與增減，不會改動父層傳入的值。綁定值的小數超過 `decimal` 時照實顯示、不捨入（例如 `decimal` 為 `false` 時 `1234.1` 顯示 `1,234.1`），方便察覺資料有誤；這些小數可以刪除或修改，但不能再增加位數。
+- 聚焦時改為不含格式的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
+
+### 顯示格式
+
+`format` 決定離開輸入框後的顯示方式，預設 `comma`。聚焦時一律改為不含格式的編輯文字，綁定值都是數字。
+
+<table>
+<thead>
+  <tr>
+    <th>
+      值
+    </th>
+    
+    <th>
+      顯示（以 <code>
+        123456789
+      </code>
+      
+       為例）
+    </th>
+    
+    <th>
+      預設單位
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+    </td>
+    
+    <td>
+      千分位：<code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      不格式化，適合年份、代碼：<code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      元金額，以兆、億、萬分段：<code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      元金額，每段內加千分位：<code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      千元金額，數值以千元計：<code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      千元金額，每段內加千分位：<code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      函式
+    </td>
+    
+    <td>
+      <code>
+        (value: number, decimal: boolean | number) => string
+      </code>
+      
+      ，回傳自訂的顯示文字
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<component-example name="input-number-format">
+
+
+
+</component-example>
+
+- 金額格式中沒有數字的單位省略，例如 `90000000` 以 `yuan` 顯示 `9000 萬`；千元金額 `123456`（12345 萬 6 千元）顯示 `1 億 2345 萬 6`。
+- 金額格式的小數接在最後一段，例如 `12345.67` 顯示 `1 萬 2345.67`；負數在最前面加 `-`。
+- 預設單位見下方[單位](#%E5%96%AE%E4%BD%8D)；傳入 `unit` 時以傳入的為準，`:unit="false"` 可關閉。
+- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
+
+```vue
+<ShuoInputNumber
+  v-model="amount"
+  :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`"
+/>
+```
+
+- `format` 可以在全站設定預設值，但只接受內建格式的字串；自訂函式請傳在元件上。
 
 ### 增減按鈕與步進
 
@@ -6622,7 +6797,7 @@ const columns: TableColumn<Row>[] = [
 
 ### 單位
 
-`unit` 為 `true` 時顯示「元」（英文為「NTD」，依語系切換），文字可由[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#%E5%8F%AF%E8%A6%86%E5%AF%AB%E7%9A%84%E9%A0%85%E7%9B%AE)調整；傳入字串時顯示該文字。單位長度不固定，右內距依單位實際寬度保留，數字不會與單位重疊。
+`unit` 傳入字串時顯示該文字，`false` 不顯示；`true` 顯示格式對應的單位：`format` 為 `kiloYuan`、`kiloYuanComma` 時為「千元」，其他為「元」（英文為「thousand NTD」與「NTD」，依語系切換），文字可由[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#%E5%8F%AF%E8%A6%86%E5%AF%AB%E7%9A%84%E9%A0%85%E7%9B%AE)調整。未傳 `unit` 時依 `format` 決定：`yuan`、`yuanComma` 預設顯示「元」，`kiloYuan`、`kiloYuanComma` 預設顯示「千元」，其他不顯示。單位長度不固定，右內距依單位實際寬度保留，數字不會與單位重疊。
 
 <component-example name="input-number-unit">
 
@@ -6630,7 +6805,7 @@ const columns: TableColumn<Row>[] = [
 
 </component-example>
 
-`unit` 與 `thousand-separator` 也可以在全站設定預設值，見[可設定的項目](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)；全站的 `unit` 只接受 `true`／`false`。
+`unit` 與 `format` 也可以在全站設定預設值，見[可設定的項目](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)；全站的 `unit` 只接受 `true`／`false`。
 
 ### 外觀
 
@@ -7739,7 +7914,7 @@ const columns: TableColumn<Row>[] = [
 
 ## 自動匯入
 
-元件與下列工具函式由模組自動匯入，無須 import；參數與範例見「工具函式」分頁：
+元件與下列工具函式由模組自動匯入，無須 import（一般 Vue 專案由 Vite 外掛 `shuoUi()` 提供，template 內也能直接使用）；參數與範例見「工具函式」分頁：
 
 <table>
 <thead>
@@ -7808,10 +7983,18 @@ const columns: TableColumn<Row>[] = [
       <code>
         formatNumberDisplay
       </code>
+      
+      、<code>
+        formatYuanDisplay
+      </code>
+      
+      、<code>
+        formatKiloYuanDisplay
+      </code>
     </td>
     
     <td>
-      千分位與小數位數，見<a href="https://k90325248.github.io/shuo-ui/utils/format/number">
+      千分位、小數位數與元／千元金額，見<a href="https://k90325248.github.io/shuo-ui/utils/format/number">
         數字
       </a>
     </td>
@@ -7887,11 +8070,20 @@ import type { ShuoComponentDefaults } from '#shuo-ui/types/component-defaults';
 
 元件 props 型別也可由 `#shuo-ui/types/components` 匯入（例如 `InputTextProps`、`SelectMenuProps`），原本從 `.vue` 匯入的寫法仍可使用。
 
+一般 Vue 專案沒有 `#shuo-ui` 別名，改從套件的 `runtime/types` 匯入，路徑結尾加上 `.js`：
+
+```ts
+import type { InputTextProps } from '@shuo/ui/runtime/types/components.js';
+import type { PageRequest } from '@shuo/ui/runtime/types/pagination.js';
+import type { ShuoComponentDefaults } from '@shuo/ui/runtime/types/component-defaults.js';
+```
+
 ## 與 Nuxt UI 搭配的注意事項
 
 - 專案 CSS 必須加入 `@import '@shuo/ui/css';`（放在 `@import 'tailwindcss'` 之後），否則 Tailwind 不會掃描元件庫內的 class，部分樣式會缺失。
 - 表單欄位建議外包 `UFormField` 並設定 `name`，元件會接入 `UFormField` 的 id、name、size、停用與錯誤狀態，並在 input、blur、change 時觸發驗證。尺寸的優先順序見[尺寸與 UFormField](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%B0%BA%E5%AF%B8%E8%88%87-uformfield)。
 - 圖示使用 Iconify（`i-lucide-*`）。元件庫用到的圖示，以及 `shuoUi.components` 設定的圖示，會由模組自動加入 `@nuxt/icon` 的 client bundle；只在頁面以 prop 傳入的其他圖示需自行加入 `icon.clientBundle.icons` 或維持執行期圖示 API。若專案停用執行期圖示 API（`icon.provider: 'none'`），請安裝 `@iconify-json/lucide` 讓圖示能在建置時打包。
+- 一般 Vue 專案安裝 `@iconify-json/lucide` 後，`shuoUi()` 會把元件庫用到的圖示加入 Nuxt UI 的 client bundle；`app.use(shuoUi, { components })` 設定的圖示與頁面傳入的其他圖示，請加在 `shuoUi({ ui: { icon: { clientBundle: { icons: [...] } } } })`，否則在執行時從 Iconify 載入。
 
 
 # LLMs.txt
@@ -8203,9 +8395,11 @@ const schema = v.object({
 
 # 安裝
 
-> 在 Nuxt 專案中安裝並啟用 Shuo UI。
+> 在 Nuxt 專案或一般 Vue（Vite）專案中安裝並啟用 Shuo UI。
 
 ## 需求
+
+Shuo UI 可用在 Nuxt 專案，也可用在以 Vite 建置的一般 Vue 專案。
 
 <table>
 <thead>
@@ -8223,18 +8417,6 @@ const schema = v.object({
 <tbody>
   <tr>
     <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
       <code>
         @nuxt/ui
       </code>
@@ -8246,44 +8428,80 @@ const schema = v.object({
       </code>
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+      （Nuxt 專案）
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue、Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      、<code>
+        >=7.0.0
+      </code>
+      
+      （一般 Vue 專案）
+    </td>
+  </tr>
 </tbody>
 </table>
 
 `date-fns`、`valibot`、`@vuepic/vue-datepicker` 等執行期依賴會隨套件一併安裝。
 
-## 步驟
-
-<steps level="3">
-
-### 安裝套件
+## 安裝套件
 
 指定 tag 以固定版本，升級時改成新的 tag 即可。各版本的改動見 [GitHub Releases](https://github.com/k90325248/shuo-ui/releases)，元件頁最下方也有該元件的更新紀錄。
 
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add github:k90325248/shuo-ui#v4.0.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v3.3.2
+npm install github:k90325248/shuo-ui#v4.0.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v3.3.2
+yarn add github:k90325248/shuo-ui#v4.0.0
 ```
 
 </code-group>
 
+`@nuxt/ui` 也要安裝在專案中（`pnpm add @nuxt/ui`）。
+
 <tip>
 
-建議一併安裝 lucide 圖示集（`pnpm add @iconify-json/lucide`）：元件內建的圖示（日曆、眼睛、下載等）會打包進網站，不必在執行時從網路載入。沒有安裝時元件仍可使用，圖示改由 `@nuxt/icon` 在執行時載入。
+建議一併安裝 lucide 圖示集（`pnpm add @iconify-json/lucide`）：元件內建的圖示（日曆、眼睛、下載等）會打包進網站，不必在執行時從網路載入。沒有安裝時元件仍可使用，圖示改在執行時從 Iconify 載入。
 
 </tip>
 
+## 設定
+
+<tabs sync="project-type">
+<tabs-item label="Nuxt">
+<steps level="3">
+
 ### 啟用模組
 
-`@nuxt/ui` 須一併安裝並放在 `modules` 中。
+`@nuxt/ui` 須一併放在 `modules` 中。
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -8310,12 +8528,89 @@ export default defineNuxtConfig({
 });
 ```
 
+</steps>
+</tabs-item>
+
+<tabs-item label="Vue">
+<steps level="3">
+
+### 加入 Vite 外掛
+
+`shuoUi()` 已包含 Nuxt UI 的 Vite 外掛（`@nuxt/ui/vite`），並設定元件與工具函式的自動匯入、內建主題與圖示打包。
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [vue(), shuoUi()]
+});
+```
+
+<warning>
+
+不要再另外加入 Nuxt UI 的 `ui()`，兩者會重複註冊自動匯入而無法建置。Nuxt UI 的設定改寫在 `shuoUi({ ui: { ... } })`，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
+
+</warning>
+
+### 安裝 Vue 外掛
+
+在 `main.ts` 依序安裝 Nuxt UI 與 Shuo UI 的 Vue 外掛。語系、文案與全站預設值寫在 `app.use(shuoUi, { ... })`。
+
+```ts [src/main.ts]
+import './assets/main.css';
+import { createApp } from 'vue';
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
+import App from './App.vue';
+
+createApp(App).use(ui).use(shuoUi).mount('#app');
+```
+
+最外層包上 `UApp`，toast、提示與語系都需要它：
+
+```vue [src/App.vue]
+<template>
+  <UApp>
+    <RouterView />
+  </UApp>
+</template>
+```
+
+有安裝 vue-router 時照常 `app.use(router)`，Nuxt UI 的連結會使用 vue-router；沒有安裝時自動改用一般連結。
+
+### 載入樣式
+
+在 `main.ts` 匯入的 CSS 載入 Tailwind、Nuxt UI 與元件庫的來源掃描。
+
+```css [src/assets/main.css]
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import '@shuo/ui/css';
+```
+
+### 設定 TypeScript
+
+啟動 dev server 或建置時，會在專案根目錄產生自動匯入的型別 `auto-imports.d.ts` 與 `components.d.ts`。把它們加進 `tsconfig` 的 `include`：
+
+```json [tsconfig.app.json]
+{
+  "include": ["src/**/*.ts", "src/**/*.vue", "auto-imports.d.ts", "components.d.ts"]
+}
+```
+
+這兩個檔案的路徑含套件的安裝位置，建議加進 `.gitignore`，並在型別檢查前先執行一次 dev server 或建置。
+
+</steps>
+</tabs-item>
+</tabs>
+
 <warning>
 
 CSS 的最後一行 `@import '@shuo/ui/css'` 讓 Tailwind 掃描元件庫內使用的 class（Tailwind 預設不掃描 `node_modules`）。沒有這行，部分樣式（例如載入中圖示大小、排版）不會生效。
 
 </warning>
-</steps>
 
 ## 使用 Valibot 撰寫驗證規則
 
@@ -8327,7 +8622,7 @@ pnpm add valibot
 
 ## 語系
 
-元件文案預設為繁體中文，並跟隨 Nuxt UI 的語系（`<UApp :locale>`）切換，內建英文。只用英文的專案在 `nuxt.config.ts` 設定 `shuoUi: { locale: 'en' }`；其他設定見[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages)。
+元件文案預設為繁體中文，並跟隨 Nuxt UI 的語系（`<UApp :locale>`）切換，內建英文。只用英文的專案在 `nuxt.config.ts` 設定 `shuoUi: { locale: 'en' }`（一般 Vue 專案為 `app.use(shuoUi, { locale: 'en' })`）；其他設定見[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages)。
 
 ## 版本與升級
 
@@ -8338,7 +8633,7 @@ pnpm add valibot
 
 > Shuo UI 是什麼、適合用在哪裡。
 
-Shuo UI 是一組基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件，以 Nuxt Module 提供。目標是讓多個專案共用同一套表單元件與行為，同時不失去 Nuxt UI 本身的功能。
+Shuo UI 是一組基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件，以 Nuxt Module 提供，也能用在以 Vite 建置的一般 Vue 專案。目標是讓多個專案共用同一套表單元件與行為，同時不失去 Nuxt UI 本身的功能。
 
 ## 範例
 
@@ -8901,8 +9196,8 @@ export default defineNuxtConfig({
 
       // inputNumber 數字輸入
       inputNumber: {
-        unit: true, // 單位文字來自 messages.inputNumber.unit（預設「元」）
-        thousandSeparator: true
+        unit: true, // 單位文字來自 messages.inputNumber（預設「元」，千元金額為「千元」）
+        format: 'comma' // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
       },
 
       // queryCard 查詢條件卡片
@@ -8925,6 +9220,12 @@ export default defineNuxtConfig({
   }
 });
 ```
+
+<tip>
+
+一般 Vue 專案寫在 `app.use(shuoUi, { components: { ... } })`，內容相同，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
+
+</tip>
 
 ## 可設定的項目
 
@@ -9010,19 +9311,19 @@ export default defineNuxtConfig({
         unit
       </code>
       
-      （<code>
-        false
+      （未設定時依 <code>
+        format
       </code>
       
       ，全站只接受 boolean）、<code>
-        thousandSeparator
+        format
       </code>
       
       （<code>
-        true
+        comma
       </code>
       
-      ）、<code>
+      ，全站只接受內建格式）、<code>
         buttons
       </code>
       
@@ -9678,7 +9979,7 @@ export default defineNuxtConfig({
 </tbody>
 </table>
 
-寫到白名單外的元件或 prop 時，`nuxt.config.ts` 會出現型別錯誤；未經型別檢查的值（例如環境變數）在執行時忽略並於主控台警告。
+寫到白名單外的元件或 prop 時，`nuxt.config.ts`（一般 Vue 專案為 `app.use`）會出現型別錯誤；未經型別檢查的值（例如環境變數）在執行時忽略並於主控台警告。
 
 ## 規則
 
@@ -9686,12 +9987,13 @@ export default defineNuxtConfig({
 - **ui 依 slot 合併**：全站設定 `radioGroup.ui.fieldset`、頁面傳 `:ui="{ item: '...' }"` 時兩者都生效；頁面也傳了 `fieldset` 時，以頁面的值取代全站值（不做 class 串接）。合併後再和元件內建樣式以 tailwind-merge 合併，同[單一元件的 `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#%E5%96%AE%E4%B8%80%E5%85%83%E4%BB%B6%E7%9A%84-ui-prop)。`queryCard.ui` 與 `listCard.ui` 的標題列部位（`bar`、`icon`、`title`、`headerRight`）與內建樣式相同，要統一兩張卡片的標題樣式時兩邊寫相同的值。
 - **其他值整個取代**：陣列（例如 `yearRange`）不和內建值串接。
 - **clear 另看必填欄位**：`selectMenu.clear`、`datepicker.clear`、`file.clear` 不影響包在 `required` 的 `UFormField` 內的元件，這些元件預設不顯示清除按鈕；頁面明確傳 `clear` 時仍優先。
-- `inputNumber.unit` 全站只決定「預設是否顯示單位」，只接受 `true`／`false`；單位文字由 `messages.inputNumber.unit` 決定。單一欄位仍可傳 `unit="件"` 或 `:unit="false"`。
+- `inputNumber.unit` 全站只決定「預設是否顯示單位」，只接受 `true`／`false`；單位文字由 `messages.inputNumber.unit`（千元金額為 `kiloUnit`）決定。未設定時依 `format`：金額格式預設顯示單位，其他不顯示。單一欄位仍可傳 `unit="件"` 或 `:unit="false"`。
+- `inputNumber.format` 全站只接受內建格式 `comma`、`plain`、`yuan`、`yuanComma`、`kiloYuan`、`kiloYuanComma`；自訂顯示函式請傳在元件上。
 - `labelKey`／`valueKey` 全站設定為 `{ Code, Name }` 後，某一頁的選項仍是 `{ label, value }` 時，在該元件明確傳 `label-key="label" value-key="value"`。單選與複選群組的綁定值仍為字串，後端代碼是數字時請先轉成字串。開發模式下選項缺少欄位時，主控台警告會註明欄位名稱來自明確傳入或全站設定（例如 `（來源：valueKey 為全站設定 components.selectMenu.valueKey）`）。
 
 <warning>
 
-設定經 `runtimeConfig.public` 傳到瀏覽器，必須可序列化成 JSON：**不能寫函式**（例如 `ui` 的 `(defaults) => string` 只能在單一元件使用），也不要放機密資料。執行時可用 `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` 環境變數覆寫，這是 Nuxt runtimeConfig 的既有行為。
+設定經 `runtimeConfig.public` 傳到瀏覽器，必須可序列化成 JSON：**不能寫函式**（例如 `ui` 的 `(defaults) => string` 只能在單一元件使用），也不要放機密資料。執行時可用 `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` 環境變數覆寫，這是 Nuxt runtimeConfig 的既有行為，一般 Vue 專案沒有這個覆寫方式。
 
 </warning>
 
@@ -9909,10 +10211,17 @@ const locale = ref<keyof typeof locales>('zh-TW');
 </script>
 ```
 
+- 一般 Vue 專案寫法相同，`<NuxtPage />` 換成 `<RouterView />` 或自己的內容，並從 `vue` 匯入 `ref`。
 - 元件依 Nuxt UI 語系的 `code`（例如 `zh-TW`、`en`）選擇文案，切換時已顯示的元件立即更新。
 - 搭配 `@nuxtjs/i18n` 時，把目前語系對應的 Nuxt UI 語系傳給 `UApp` 即可，見 Nuxt UI 的 [I18n](https://ui.nuxt.com/docs/getting-started/integrations/i18n/nuxt)。
 - 驗證規則（`requiredText` 等）的錯誤訊息在驗證當下才產生，切換語系後重新驗證即為新語系。
 - 日期選擇器的日曆月份、星期名稱跟著語系切換；民國年或西元年仍由 `roc` 決定。
+
+<tip>
+
+下方 `nuxt.config.ts` 的 `shuoUi.locale`、`messages`、`locales`，在一般 Vue 專案寫在 `app.use(shuoUi, { ... })`，內容相同。
+
+</tip>
 
 ### 沒有設定語系時
 
@@ -10103,7 +10412,19 @@ export default defineNuxtConfig({
         true
       </code>
       
-       時顯示的文字）、<code>
+       或 <code>
+        format
+      </code>
+      
+       為元金額時顯示的文字）、<code>
+        kiloUnit
+      </code>
+      
+      （<code>
+        format
+      </code>
+      
+       為千元金額時的單位）、<code>
         increment
       </code>
       
@@ -10480,7 +10801,7 @@ export default defineNuxtConfig({
 
 # 模組選項
 
-> 在 nuxt.config.ts 以 shuoUi 設定元件庫。
+> 在 nuxt.config.ts 以 shuoUi 設定元件庫；一般 Vue 專案寫在 Vite 外掛與 Vue 外掛。
 
 ## 用法
 
@@ -10554,6 +10875,50 @@ export default defineNuxtConfig({
 </field>
 </field-group>
 
+## 一般 Vue 專案
+
+一般 Vue（Vite）專案沒有 `nuxt.config.ts`，選項分成兩處：建置時需要的寫在 `vite.config.ts` 的 `shuoUi()`，其餘寫在 `main.ts` 的 `app.use(shuoUi, { ... })`。選項的意思與上方相同。
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    shuoUi({
+      prefix: 'Shuo',
+      theme: true,
+      css: true,
+      // 傳給 Nuxt UI 的 Vite 外掛，例如主題色
+      ui: { ui: { colors: { primary: 'blue' } } }
+    })
+  ]
+});
+```
+
+```ts [src/main.ts]
+createApp(App)
+  .use(ui)
+  .use(shuoUi, {
+    locale: 'zh-TW',
+    messages: {},
+    locales: {},
+    components: {},
+    toastPauseFix: true
+  })
+  .mount('#app');
+```
+
+<field-group>
+<field default="{}" name="ui" type="NuxtUIOptions">
+
+只在 `shuoUi()`：傳給 Nuxt UI Vite 外掛（`@nuxt/ui/vite`）的設定，例如 `ui`（主題，取代 Nuxt 專案的 `app.config.ts`）、`colorMode`、`icon`。內建主題作為預設值，這裡的設定優先。不要再另外加入 Nuxt UI 的 `ui()`。
+
+</field>
+</field-group>
+
 
 # 樣式與主題
 
@@ -10568,6 +10933,8 @@ export default defineAppConfig({
   ui: { colors: { primary: 'blue', neutral: 'slate' } }
 });
 ```
+
+一般 Vue 專案沒有 `app.config.ts`，同樣的設定寫在 Vite 外掛的 `shuoUi({ ui: { ui: { colors: { ... } } } })`，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
 
 ### 在文件網站預覽主題
 
@@ -10708,7 +11075,7 @@ export default defineAppConfig({
 
 <tip>
 
-完全不要內建主題：設定 `shuoUi: { theme: false }`，再自行設定 `ui.input`、`ui.formField` 等。
+完全不要內建主題：設定 `shuoUi: { theme: false }`（一般 Vue 專案為 `shuoUi({ theme: false })`），再自行設定 `ui.input`、`ui.formField` 等。
 
 </tip>
 
@@ -10956,218 +11323,234 @@ export default defineAppConfig({
 </table>
 
 
-# v3.0.0
+# v4.0.0
 
-> 發佈於 2026年11月2日
+> 發佈於 2026年12月8日
 
-檔案選擇的既有附件改為點擊才下載，並可由使用者移除。`ShuoFile` 的 `fileUrl` 已移除，升級前請先看下方的升級須知。
+Shuo UI 可以用在以 Vite 建置的一般 Vue 專案了。數字輸入新增元、千元金額等顯示格式，`ShuoInputNumber` 的 `thousandSeparator` 改為 `format`，升級前請先看下方的升級須知。
 
 ## ✨ Highlights
 
-### ⬇️ 既有附件點擊才下載
+### 🟩 支援一般 Vue（Vite）專案
 
-`ShuoFile` 新增 `download`：既有附件按下載按鈕時才呼叫，頁面不必事先把檔案抓下來放進 `v-model`。驗證標頭、POST 等請求方式都由頁面決定；回傳 `Blob` 由元件以 `file-name` 儲存，不回傳則視為頁面已自行處理（例如開新分頁）。下載中按鈕顯示轉圈並防止重複點擊，失敗時顯示 Toast，元件卸載時會中止傳入的 `signal`：[File 的既有附件](https://k90325248.github.io/shuo-ui/components/phone-file/file#%E6%97%A2%E6%9C%89%E9%99%84%E4%BB%B6)
+除了 Nuxt 模組，現在也能在一般 Vue 專案使用。Vite 外掛 `@shuo/ui/vite` 已包含 Nuxt UI 的 Vite 外掛，並設定元件與工具函式的自動匯入（template 內也能用）、內建主題與圖示打包；Vue 外掛 `@shuo/ui/vue-plugin` 設定語系、文案與全站預設值。步驟見[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)的「Vue」分頁：
 
-```vue
-<ShuoFile
-  v-model="file"
-  :file-name="attachment.name"
-  :download="(signal) => $fetch < Blob > (attachment.url, { headers, responseType: 'blob', signal })"
-/>
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({ plugins: [vue(), shuoUi()] });
 ```
 
-### ✖️ 既有附件可以移除，清除後完全清空
+```ts
+// src/main.ts
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
 
-`ShuoFile` 新增 `clear`，規則與下拉選單、日期選擇器相同：預設開啟，包在 `required` 的 `UFormField` 內時預設關閉，也可以在全站設定 `components.file.clear`。清除按鈕現在也會移除既有附件，清除後 `v-model` 為 `null`、`file-name` 為 `''`，欄位完全清空，可重新選檔。以 `v-model:file-name` 綁定，頁面就能從 `''` 得知使用者移除了既有附件：[File 的清除](https://k90325248.github.io/shuo-ui/components/phone-file/file#%E6%B8%85%E9%99%A4)
+createApp(App)
+  .use(ui)
+  .use(shuoUi, { components: { inputNumber: { format: 'yuan' } } })
+  .mount('#app');
+```
+
+- 不要再另外加入 Nuxt UI 的 `ui()`，Nuxt UI 的設定改寫在 `shuoUi({ ui: { ... } })`，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
+- 專案沒有安裝 vue-router 時，Nuxt UI 的連結自動改用一般連結。
+- 型別從 `@shuo/ui/runtime/types/*.js` 匯入（`#shuo-ui` 別名只在 Nuxt 專案有），見[自動匯入與型別](https://k90325248.github.io/shuo-ui/getting-started/advanced/auto-imports#%E5%9E%8B%E5%88%A5)。
+- Nuxt 專案的用法不變。
+
+### 💰 數字輸入的金額顯示格式
+
+`ShuoInputNumber` 新增 `format`，決定離開輸入框後的顯示方式，聚焦時仍是不含格式的編輯文字，綁定值都是數字：[InputNumber 的顯示格式](https://k90325248.github.io/shuo-ui/components/text/input-number#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F)
+
+<table>
+<thead>
+  <tr>
+    <th>
+      值
+    </th>
+    
+    <th>
+      <code>
+        123456789
+      </code>
+      
+       顯示為
+    </th>
+    
+    <th>
+      預設單位
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+      
+      （預設）
+    </td>
+    
+    <td>
+      <code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+</tbody>
+</table>
 
 ```vue
-<ShuoFile v-model="file" v-model:file-name="fileName" :download="download" :clear="canRemove" />
+<ShuoInputNumber v-model="amount" format="yuan" />
+<!-- 1 億 2345 萬 6789 元 -->
+<ShuoInputNumber v-model="amount" :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`" />
 ```
+
+- 金額格式省略沒有數字的單位（`90000000` 顯示 `9000 萬`），小數接在最後一段，負數在最前面加 `-`。
+- 未傳 `unit` 時依格式顯示「元」或「千元」（英文為 NTD、thousand NTD），傳入的 `unit` 優先，`:unit="false"` 可關閉。千元的文字可由新的 `messages.inputNumber.kiloUnit` 覆寫。
+- 全站預設 `components.inputNumber.format` 只接受內建格式的字串，自訂函式請傳在元件上。
+- 新增自動匯入的工具函式 `formatYuanDisplay`、`formatKiloYuanDisplay`，在表格或唯讀畫面顯示相同的金額文字：[數字格式化](https://k90325248.github.io/shuo-ui/utils/format/number#formatyuandisplay)
 
 ## ⚠️ 升級須知
 
-### `fileUrl` 已移除，改用 `download`
+### `thousandSeparator` 改為 `format`
 
-`ShuoFile` 不再接受 `file-url`，傳了也不會下載；沒有傳 `download` 的既有附件只顯示檔名，尾端是選擇檔案按鈕。請全專案搜尋 `file-url`、`fileUrl`，改為傳入下載函式：
-
-```vue
-<!-- 2.x -->
-<ShuoFile v-model="file" :file-name="name" :file-url="url" />
-<!-- 3.0.0 -->
-<ShuoFile
-  v-model="file"
-  :file-name="name"
-  :download="(signal) => $fetch < Blob > (url, { responseType: 'blob', signal })"
-/>
-```
-
-先前為了帶驗證標頭而預先下載、把附件包成 `File` 放進 `v-model` 的頁面，改為 `v-model` 維持 `null`，以 `file-name` 與 `download` 顯示既有附件。
-
-### 清除按鈕的顯示規則改變
-
-- **既有附件會顯示清除按鈕：** 先前只有本機 `File` 才能清除。升級後只傳 `file-name` 的既有附件也會顯示清除按鈕，不允許移除的地方請傳 `:clear="false"`。
-- **必填欄位預設不顯示：** 包在 `required` 的 `UFormField` 內時，本機 `File` 也不再顯示清除按鈕，使用者仍可重新選檔替換；需要時明確傳 `clear`。
-- **清除後連同檔名清空：** 先前清除本機 `File` 後會改回顯示 `file-name`，現在 `file-name` 也一併清為 `''`。
-
-## 📖 文件網站
-
-- **2.x 文件：** 3.0.0 部署後，網站根目錄改為 3.x 文件，2.x 文件移到 `v2/`，可從標題列的版本選單切換。
-- File 頁改寫[既有附件](https://k90325248.github.io/shuo-ui/components/phone-file/file#%E6%97%A2%E6%9C%89%E9%99%84%E4%BB%B6)一節並新增[清除](https://k90325248.github.io/shuo-ui/components/phone-file/file#%E6%B8%85%E9%99%A4)一節；[全站元件預設值](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults)頁新增 `file.clear`。
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.0.0
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.0.0)
-
-
-# v3.1.0
-
-> 發佈於 2026年11月5日
-
-數字輸入新增增減按鈕與步進；日期選擇器可以設定每週的起始日、在輸入框顯示星期，顯示的分隔符號也能和綁定值分開設定；單選群組新增卡片外觀。沒有使用新參數時與 3.0.0 相同，升級不需要修改程式碼。
-
-## ✨ Highlights
-
-### ➕ 數字輸入：增減按鈕與步進
-
-`ShuoInputNumber` 新增 `buttons`（預設關閉）、`step`（預設 `1`）、`min`、`max` 與 `orientation`（`horizontal` 左減右加、`vertical` 上下疊放在右側）。方向鍵增減一步、PageUp／PageDown 增減 10 步、Home／End 跳到 `min`／`max`，按住按鈕可連續增減；以十進位計算，`0.25` 連加不會出現浮點誤差。空值按增加或減少都從 `min`（沒有則 `0`）開始，每次增減都會觸發表單驗證：[InputNumber 的增減按鈕與步進](https://k90325248.github.io/shuo-ui/components/text/input-number#%E5%A2%9E%E6%B8%9B%E6%8C%89%E9%88%95%E8%88%87%E6%AD%A5%E9%80%B2)
+`ShuoInputNumber` 的 `thousand-separator` 與全站設定 `components.inputNumber.thousandSeparator` 已移除，傳了也不會生效。預設顯示仍是千分位，沒有用到這個參數的頁面不需要修改。請全專案搜尋 `thousand-separator`、`thousandSeparator`：
 
 ```vue
-<ShuoInputNumber v-model="hours" buttons :step="0.25" :min="0.25" :max="24" :decimal="2" unit="小時" />
+<!-- 3.x -->
+<ShuoInputNumber v-model="year" :thousand-separator="false" />
+<!-- 4.0.0 -->
+<ShuoInputNumber v-model="year" format="plain" />
 ```
-
-`min`、`max` 只限制按鈕與鍵盤，手動輸入超出範圍時不會自動修正，範圍驗證仍寫在 schema。整個專案都要顯示按鈕時，設定全站預設值 `components.inputNumber.buttons: true`。沒有設定 `buttons`、`step`、`min`、`max` 時，方向鍵與畫面都和 3.0.0 相同。
-
-### 📅 日期選擇器：設定週起始日
-
-`ShuoDatepicker` 新增 `week-start`（`0` 為週日、`1` 為週一，依此類推，預設 `0`）。星期標題列與六週排列都從這天開始，範圍與 `min-date`、`max-date` 的行為不變。值可以隨時改變，已掛載的元件下次開啟日曆即套用，適合讓使用者在設定頁切換「星期一／星期日」：[Datepicker 的週起始日與顯示星期](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E9%80%B1%E8%B5%B7%E5%A7%8B%E6%97%A5%E8%88%87%E9%A1%AF%E7%A4%BA%E6%98%9F%E6%9C%9F)
-
-```vue
-<ShuoDatepicker v-model="date" :week-start="settings.weekStart" />
-```
-
-也可以在全站設定，明確傳入的 prop 優先：
 
 ```ts
-export default defineNuxtConfig({
-  shuoUi: {
-    components: {
-      datepicker: { weekStart: 1 }
+// nuxt.config.ts
+shuoUi: {
+  components: {
+    // 3.x：inputNumber: { thousandSeparator: false }
+    inputNumber: {
+      format: 'plain';
     }
   }
-});
+}
 ```
 
-### 🗓️ 日期選擇器：輸入框顯示星期
+### 超出 `decimal` 的小數照實顯示
 
-新增 `show-weekday`，在日期後加上星期，例如「2026/11/05（星期四）」，英文為「2026/11/05 (Thu)」；只影響顯示，`v-model` 不變。套用於 `date`、`datetime`、`datetime-second`（時間接在星期之後），`year`、`month` 忽略，範圍兩端各自顯示。格式與星期名稱可用 `messages.datepicker.weekday`、`weekdays` 覆寫，也可在全站設定 `components.datepicker.showWeekday`。
-
-```vue
-<ShuoDatepicker v-model="date" show-weekday :roc="false" separator="-" display-separator="-" />
-```
-
-### ➖ 日期選擇器：顯示用的分隔符號
-
-新增 `display-separator`，設定輸入框顯示日期時的分隔符號（預設 `/`）。`separator` 仍只決定綁定值的格式，兩者分開設定：上例綁定 `2026-11-05`，顯示「2026-11-05（星期四）」；沒有設定 `display-separator` 時與 3.0.0 相同，仍顯示斜線。年與年月模式依文案格式顯示，不受影響。西元專案可在全站設定一次：
-
-```ts
-export default defineNuxtConfig({
-  shuoUi: {
-    components: {
-      datepicker: { roc: false, separator: '-', displaySeparator: '-' }
-    }
-  }
-});
-```
-
-### 🃏 單選群組：卡片外觀
-
-`ShuoRadioGroup` 新增 `variant`（`list`、`card`）與 `indicator`（`start`、`end`、`hidden`），可搭配所有 `orientation`（含 `grid`、`auto`）、`label-key`／`value-key`／`description-key` 與 `#item-append` 使用。水平卡片在空間不足時縮小，長文字截斷並以 Tooltip 顯示完整文字；垂直與 `grid` 的卡片填滿寬度。表單錯誤、停用與鍵盤聚焦都有對應的卡片樣式。另外新增 `#label`、`#description` slot，可在卡片內放自訂內容：[RadioGroup 的卡片外觀](https://k90325248.github.io/shuo-ui/components/choice/radio-group#%E5%8D%A1%E7%89%87%E5%A4%96%E8%A7%80)
-
-```vue
-<ShuoRadioGroup
-  v-model="theme"
-  :items="themes"
-  variant="card"
-  orientation="grid"
-  indicator="hidden"
-  :ui="{ fieldset: 'grid-cols-3', item: 'min-w-0', wrapper: 'w-full', description: 'w-full' }"
->
-  <template #description="{ item }">
-    <ThemePreview :theme="item.value" />
-  </template>
-</ShuoRadioGroup>
-```
-
-核取方塊與複選群組仍不支援 `variant`、`indicator`；單選群組不支援 Nuxt UI 的 `table` 與 `highlight`。
+綁定值的小數超過 `decimal` 時，先前會捨入顯示（`decimal` 為 `false` 時 `1234.1` 顯示 `1,234`），聚焦再離開後還會把捨入的值寫回綁定值。現在照實顯示 `1,234.1`、離開輸入框也不改寫綁定值，這些小數可以刪改，但不能再增加位數。`decimal` 只限制使用者的輸入與增減；需要限制資料位數時請在 schema 檢查，或在送出前自行處理。
 
 ## 📖 文件網站
 
-- InputNumber 頁新增[增減按鈕與步進](https://k90325248.github.io/shuo-ui/components/text/input-number#%E5%A2%9E%E6%B8%9B%E6%8C%89%E9%88%95%E8%88%87%E6%AD%A5%E9%80%B2)一節（工時、工時 ID、分鐘三種範例）與搭配驗證的範例；先前「不提供 `min`、`max`」的提示已移除。
-- Datepicker 頁新增[週起始日與顯示星期](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E9%80%B1%E8%B5%B7%E5%A7%8B%E6%97%A5%E8%88%87%E9%A1%AF%E7%A4%BA%E6%98%9F%E6%9C%9F)一節，[民國年與分隔符號](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E6%B0%91%E5%9C%8B%E5%B9%B4%E8%88%87%E5%88%86%E9%9A%94%E7%AC%A6%E8%99%9F)補上 `display-separator`。
-- RadioGroup 頁新增[卡片外觀](https://k90325248.github.io/shuo-ui/components/choice/radio-group#%E5%8D%A1%E7%89%87%E5%A4%96%E8%A7%80)、卡片網格與自訂卡片內容的範例，Slots 表新增 `label`、`description`。
-- [全站元件預設值](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults)頁新增 `inputNumber.buttons`、`inputNumber.orientation`、`datepicker.displaySeparator`、`datepicker.weekStart`、`datepicker.showWeekday`；[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages)頁新增 `inputNumber.increment`、`inputNumber.decrement`、`datepicker.weekday`、`datepicker.weekdays`。
+- **3.x 文件：** 4.0.0 部署後，網站根目錄改為 4.x 文件，3.x 文件移到 `v3/`，可從標題列的版本選單切換。
+- [安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)頁的設定分成 Nuxt 與 Vue 兩個分頁；[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)、樣式與主題、多語系與文案、全站元件預設值、自動匯入與型別各頁補上一般 Vue 專案的寫法。
+- InputNumber 頁新增[顯示格式](https://k90325248.github.io/shuo-ui/components/text/input-number#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F)，[數字格式化](https://k90325248.github.io/shuo-ui/utils/format/number)頁新增 `formatYuanDisplay`、`formatKiloYuanDisplay`。
 
 ## 📦 安裝
 
 ```bash
-pnpm add github:k90325248/shuo-ui#v3.1.0
+pnpm add github:k90325248/shuo-ui#v4.0.0
 pnpm add @iconify-json/lucide # 建議，圖示會直接打包
 ```
 
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
+Nuxt 專案在 `nuxt.config.ts` 啟用模組；一般 Vue 專案在 `vite.config.ts` 加入 `shuoUi()`、在 `main.ts` 安裝 Vue 外掛。兩者都要在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
 
 ## 📋 需求
 
@@ -11185,259 +11568,6 @@ pnpm add @iconify-json/lucide # 建議，圖示會直接打包
 </thead>
 
 <tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.1.0)
-
-
-# v3.2.0
-
-> 發佈於 2026年11月5日
-
-數字輸入開啟水平排列的增減按鈕時，數字改為預設置中；日期選擇器未包 `UFormField` 時，`aria-label`、`aria-labelledby` 改為套用到輸入框。沒有使用增減按鈕的數字輸入與 3.1.0 相同。
-
-## ✨ Highlights
-
-### ➕ 數字輸入：水平按鈕時數字置中
-
-`ShuoInputNumber` 開啟 `buttons` 且為水平排列（`orientation="horizontal"`，預設）時，`ui.base` 內建改為 `text-center`，數字位於減少與增加按鈕中間。垂直排列（兩個按鈕疊在右側）與沒有按鈕時維持 `text-right`。`ui.base` 仍可覆寫，傳入 `text-right`、`text-left` 即可改回靠右或靠左：[InputNumber 的數字置中](https://k90325248.github.io/shuo-ui/components/text/input-number#%E6%95%B8%E5%AD%97%E7%BD%AE%E4%B8%AD)
-
-```vue
-<!-- 預設置中 -->
-<ShuoInputNumber v-model="hours" buttons :step="0.25" :decimal="2" unit="小時" />
-<!-- 維持 3.1.0 的靠右 -->
-<ShuoInputNumber v-model="hours" buttons :ui="{ base: 'text-right' }" />
-```
-
-## ⚠️ 升級須知
-
-### 水平增減按鈕的數字對齊改為置中
-
-3.1.0 起使用 `buttons`（水平排列）的欄位，升級後數字會從靠右改為置中。要維持靠右時傳入 `:ui="{ base: 'text-right' }"`。以函式寫法覆寫 `ui.base` 的欄位，水平按鈕時收到的預設值是 `text-center`（不再含 `text-right`），例如 `defaults.replace('text-right', 'text-left')` 在這種情況下不會生效，請改為直接傳入要的對齊 class。垂直排列與沒有按鈕的欄位不受影響。
-
-## 🐛 Bug Fixes
-
-- **ShuoDatepicker 未包 UFormField 時螢幕閱讀器念不出欄位名稱：** 先前元件把所有 HTML attributes 都放在外層容器，傳入的 `aria-label`、`aria-labelledby` 沒有到達原生輸入框，未包 `UFormField` 的欄位（例如表格內或篩選列的 inline 日期欄）沒有無障礙名稱。現在這兩個屬性改為套用到輸入框，切換 `mode`、`roc`、`range` 重建輸入框後也會保留；其餘 attributes 仍在外層容器。包在 `UFormField` 內的欄位照舊由標籤提供名稱。
-
-## 📖 文件網站
-
-- InputNumber 頁的[增減按鈕與步進](https://k90325248.github.io/shuo-ui/components/text/input-number#%E5%A2%9E%E6%B8%9B%E6%8C%89%E9%88%95%E8%88%87%E6%AD%A5%E9%80%B2)、[數字置中](https://k90325248.github.io/shuo-ui/components/text/input-number#%E6%95%B8%E5%AD%97%E7%BD%AE%E4%B8%AD)與樣式表補上水平按鈕時的置中預設與覆寫方式。
-- Datepicker 頁的[樣式](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E6%A8%A3%E5%BC%8F)說明 `aria-label`、`aria-labelledby` 會套用到輸入框。
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.0
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.0)
-
-
-# v3.2.1
-
-> 發佈於 2026年11月12日
-
-修正 `ShuoDatepicker` 放在 modal 模式的 `UModal`、`USlideover` 內時，點選日期沒有反應的問題。從 3.2.0 升級不需要修改程式碼。
-
-## 🐛 Bug Fixes
-
-- **ShuoDatepicker 在 Modal、Slideover 內點選日期沒有反應：** Reka Dialog 以 modal 模式開啟時會把 `body` 設為 `pointer-events: none`，日曆選單 teleport 至 `body` 後一併繼承，點擊穿透到後方對話框內的元素，值不會寫入 `v-model`。選單改為明確使用 `pointer-events: auto`，單日與範圍選取都能正常寫入，日曆關閉後對話框仍開著。
-- **Modal 內鍵盤操作日曆時焦點被拉回、Esc 連同對話框一起關閉：** 選單不在對話框的焦點陷阱內，以 Enter 開啟日曆後焦點會被拉回對話框，方向鍵無法移動日期；日曆開啟時按 Esc 也會同時關閉對話框。現在選單內的焦點移動與 Esc 不再傳到外層對話框，Esc 只關閉日曆並把焦點還給輸入框，之後在對話框其他元素上按 Esc 照常關閉對話框。
-
-先前以全域 CSS `.form-datepicker-menu { pointer-events: auto; }`，或在 `UModal` 的 `content.onEscapeKeyDown` 檢查日曆是否開啟來繞過的專案，升級後可以拿掉。
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.1
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.1)
-
-
-# v3.2.2
-
-> 發佈於 2026年11月17日
-
-把 `@nuxt/ui` 的最低版本提高到 `4.12.2`，以修補 critical 等級的安全漏洞；並修正以鍵盤在選項群組間移動焦點時，完整文字提示立即關閉的問題。從 3.2.1 升級不需要修改程式碼，但專案的 `@nuxt/ui` 須一併升級到 `4.12.2` 以上。
-
-## 🔒 Security
-
-- **@nuxt/ui 最低版本改為 ^4.12.2（GHSA-x9jw-j844-v24h，CVSS 9.8）：** `@nuxt/ui` 4.12.2 以前的元件會把 `as` 原樣交給 reka-ui 的 `Primitive`，帶有 `template` 的物件會在 SSR 時被 Vue 的 CJS server renderer 編譯執行。以 Comark 或 MDC（`@nuxt/content`）渲染不受信任的 Markdown，或讓不受信任的資料寫入 `app.config.ui`、`<UTheme :props>` 的專案，可能因此在伺服器上被執行任意指令。Shuo UI 的元件本身沒有使用 `as`、`resolveAs` 或 `UTheme`，但會跟著專案使用同一份 `@nuxt/ui`，因此提高 peer 依賴的最低版本，安裝時會提示升級。
-
-升級方式：
-
-```bash
-pnpm add @nuxt/ui@^4.12.2
-```
-
-## 🐛 Bug Fixes
-
-- **以鍵盤在選項間移動焦點時，完整文字提示立即關閉：** `ShuoCheckboxGroup` 以 Tab、`ShuoRadioGroup` 以方向鍵移到另一個文字被省略的選項時，提示會先關閉再開啟，Reka 尚未卸載的舊提示收到開啟事件後，連同新提示一起關閉。現在焦點仍在群組內時不關閉提示，直接更新為目前選項的文字與位置；焦點移出群組時照常關閉。
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.2
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
   <tr>
     <td>
       <code>
@@ -11451,70 +11581,7 @@ pnpm add @iconify-json/lucide # 建議，圖示會直接打包
       </code>
     </td>
   </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.2)
-
-
-# v3.3.0
-
-> 發佈於 2026年11月19日
-
-日期選擇器新增只選時間的模式，可選時分或時分秒。這一版只新增功能，從 3.2.2 升級不需要修改程式碼。
-
-## ✨ Highlights
-
-### 🕒 日期選擇器：只選時間
-
-`ShuoDatepicker` 新增 `mode="time"`（時分）與 `mode="time-second"`（時分秒）。開啟後直接顯示時間面板、不顯示日曆，綁定值為 24 小時制的 `HH:mm`／`HH:mm:ss` 字串，調整時選單不會自動關閉，點外部或按 Esc 即保留目前的值。搭配 `range` 時綁定 `[起, 迄]`，起時不能晚於迄時：[Datepicker 的選擇模式](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E9%81%B8%E6%93%87%E6%A8%A1%E5%BC%8F)
-
-```vue
-<ShuoDatepicker v-model="time" mode="time" />
-<!-- '14:02' -->
-<ShuoDatepicker v-model="time" mode="time-second" />
-<!-- '14:02:09' -->
-<ShuoDatepicker v-model="hours" mode="time" range />
-<!-- ['09:00', '18:00'] -->
-```
-
-- 只選時間時尾端改為時鐘圖示，新的 `time-icon` 可更換（預設 `i-lucide-clock`），也能以全站預設值 `components.datepicker.timeIcon` 設定。
-- `roc`、`separator`、`display-separator`、`min-date`、`max-date`、`year-range`、`week-start`、`show-weekday` 在這兩種模式不生效。
-- 不符合格式的綁定值（例如 `24:00`，或 `time-second` 收到 `08:05`）與其他模式一樣清空並警告。
-- `formatDateDisplay`、`parseDateValue` 也接受 `time`、`time-second`：[日期格式化](https://k90325248.github.io/shuo-ui/utils/format/date)
-
-## 📖 文件網站
-
-- Datepicker 頁的[選擇模式](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E9%81%B8%E6%93%87%E6%A8%A1%E5%BC%8F)與範例加入 `time`、`time-second`，[圖示與清除按鈕](https://k90325248.github.io/shuo-ui/components/date/datepicker#%E5%9C%96%E7%A4%BA%E8%88%87%E6%B8%85%E9%99%A4%E6%8C%89%E9%88%95)補上 `time-icon`。
-- [全站元件預設值](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)的 `datepicker` 加入 `timeIcon`。
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.0
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
+  
   <tr>
     <td>
       Nuxt
@@ -11524,20 +11591,26 @@ pnpm add @iconify-json/lucide # 建議，圖示會直接打包
       <code>
         ^4.6.2
       </code>
+      
+      （Nuxt 專案）
     </td>
   </tr>
   
   <tr>
     <td>
-      <code>
-        @nuxt/ui
-      </code>
+      Vue、Vite
     </td>
     
     <td>
       <code>
-        ^4.12.2
+        ^3.5.0
       </code>
+      
+      、<code>
+        >=7.0.0
+      </code>
+      
+      （一般 Vue 專案）
     </td>
   </tr>
 </tbody>
@@ -11545,147 +11618,7 @@ pnpm add @iconify-json/lucide # 建議，圖示會直接打包
 
 ---
 
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.0)
-
-
-# v3.3.1
-
-> 發佈於 2026年11月24日
-
-修正 Nuxt UI 的 toast 卡住的問題：在特定操作後跳出的新 toast 沒有進度條，也不會自動關閉。從 3.3.0 升級不需要修改程式碼。
-
-## 🐛 Bug Fixes
-
-- **新 toast 沒有進度條、不會自動關閉：** 這是 reka-ui 2.11.0（目前最新版）的 bug。滑鼠停在 toast 上時，關掉最後一個 toast（呼叫 `toast.remove()`、點 action、滑動關閉，或在點按鈕不會取得焦點的瀏覽器上點 X），toast 的暫停狀態不會解除，下一個 toast 就不會計時。Shuo UI 現在會在新 toast 出現、而且此刻不該暫停（視窗聚焦、滑鼠與焦點都不在 toast 上）時，讓 reka-ui 恢復計時。滑鼠停在 toast 上、視窗失焦時仍會照常暫停。
-
-## ✨ 新選項
-
-- **shuoUi.toastPauseFix（預設 true）：** 上述修正的開關，設為 `false` 可停用。reka-ui 修好後，修正與這個選項會一併移除：[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options)
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.1
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.2
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.1)
-
-
-# v3.3.2
-
-> 發佈於 2026年12月3日
-
-修正 `@nuxt/ui` 4.13 下卡片外觀單選群組的無障礙名稱。從 3.3.1 升級不需要修改程式碼。
-
-## 🐛 Bug Fixes
-
-- **卡片單選的按鈕名稱帶入說明文字：** `@nuxt/ui` 4.13.0 改了 `variant="card"` 的選項結構，選項按鈕的無障礙名稱從選項文字變成整張卡片的文字，例如「急件 當天處理」。`ShuoRadioGroup` 現在讓卡片的選項按鈕只以選項文字命名，`@nuxt/ui` 4.12.2 與 4.13 的結果相同：[卡片外觀](https://k90325248.github.io/shuo-ui/components/choice/radio-group#%E5%8D%A1%E7%89%87%E5%A4%96%E8%A7%80)
-
-## 📦 安裝
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.2
-pnpm add @iconify-json/lucide # 建議，圖示會直接打包
-```
-
-在 `nuxt.config.ts` 啟用模組，並在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
-
-## 📋 需求
-
-<table>
-<thead>
-  <tr>
-    <th>
-      套件
-    </th>
-    
-    <th>
-      版本
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.2
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.2)
+- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v4.0.0)
 
 
 # Months
@@ -12302,7 +12235,7 @@ parseDateValue('2026-10-15', 'date', '-'); // Date
 
 # Number
 
-> 千分位與固定小數位數的數字顯示。
+> 千分位、金額單位與固定小數位數的數字顯示。
 
 ## 用法
 
@@ -12319,7 +12252,7 @@ API 資料與綁定值保留數字，只在顯示時格式化。清單欄位直�
 </template>
 ```
 
-函式由模組自動匯入，與 [InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number) 離開輸入框後的顯示使用同一套規則。不要將帶逗號或補零的字串寫回資料。
+函式由模組自動匯入，與 [InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number) 離開輸入框後的顯示使用同一套規則：`formatNumberDisplay` 對應 `format` 的 `comma`（關閉千分位時為 `plain`），`formatYuanDisplay` 對應 `yuan`、`yuanComma`，`formatKiloYuanDisplay` 對應 `kiloYuan`、`kiloYuanComma`。不要將帶逗號或補零的字串寫回資料。
 
 ## API
 
@@ -12357,9 +12290,73 @@ formatNumberDisplay(
 
 <note>
 
-`ShuoInputNumber` 的 `decimal` 預設為 `false`（只允許整數），和這裡預設保留小數不同。
+`ShuoInputNumber` 的 `decimal` 預設為 `false`（只允許整數），和這裡預設保留小數不同；而且輸入框顯示綁定值時，超出 `decimal` 的小數照實顯示、不捨入。
 
 </note>
+
+### formatYuanDisplay
+
+```ts
+formatYuanDisplay(
+  value: number | null | undefined,
+  decimal?: boolean | number,
+  thousandSeparator?: boolean
+): string
+```
+
+以兆、億、萬分段顯示元金額，沒有數字的單位省略；不加「元」。小數接在最後一段，負數在最前面加 `-`；空值與非有限數字回傳空字串。
+
+<field-group>
+<field name="value" type="number | null | undefined" :required="true">
+
+要顯示的金額（元）。
+
+</field>
+
+<field name="decimal" type="boolean | number">
+
+小數位數，規則與 `formatNumberDisplay` 相同，預設 `true`。指定位數時，整萬等最後一段為 0 的數字省略補零的小數（`10000` 顯示 `1 萬`）。
+
+</field>
+
+<field name="thousandSeparator" type="boolean">
+
+是否在每段內加千分位，預設 `false`；`true` 時 `123456789` 顯示 `1 億 2,345 萬 6,789`。
+
+</field>
+</field-group>
+
+### formatKiloYuanDisplay
+
+```ts
+formatKiloYuanDisplay(
+  value: number | null | undefined,
+  decimal?: boolean | number,
+  thousandSeparator?: boolean
+): string
+```
+
+數值以千元計，以兆、億、萬分段顯示，最後一段為千元：`123456`（12345 萬 6 千元）顯示 `1 億 2345 萬 6`。其他規則與 `formatYuanDisplay` 相同，包括 `thousandSeparator`；畫面上的「千元」由使用端自行加上。
+
+<field-group>
+<field name="value" type="number | null | undefined" :required="true">
+
+要顯示的金額（千元）。
+
+</field>
+
+<field name="decimal" type="boolean | number">
+
+小數位數，規則與 `formatNumberDisplay` 相同，預設 `true`。
+
+</field>
+
+<field name="thousandSeparator" type="boolean">
+
+是否在每段內加千分位，預設 `false`。
+
+</field>
+</field-group>
 
 ## 範例
 
@@ -12372,6 +12369,18 @@ formatNumberDisplay(1234.5, false); // 1,235
 formatNumberDisplay(0.1 + 0.2, 2); // 0.30
 formatNumberDisplay(0); // 0
 formatNumberDisplay(null); // ''
+
+formatYuanDisplay(123456789); // 1 億 2345 萬 6789
+formatYuanDisplay(90000000); // 9000 萬
+formatYuanDisplay(100000001); // 1 億 1
+formatYuanDisplay(12345.67); // 1 萬 2345.67
+formatYuanDisplay(-123456789); // -1 億 2345 萬 6789
+formatYuanDisplay(123456789, true, true); // 1 億 2,345 萬 6,789
+
+formatKiloYuanDisplay(123456); // 1 億 2345 萬 6
+formatKiloYuanDisplay(120000); // 1 億 2000 萬
+formatKiloYuanDisplay(125); // 12 萬 5
+formatKiloYuanDisplay(123456789, true, true); // 1,234 億 5,678 萬 9
 ```
 
 
@@ -12593,7 +12602,7 @@ Site-wide defaults
 
 <template v-slot:description="">
 
-Size, display format, icons and more can be set once in `nuxt.config.ts`, while values passed explicitly on a component still win.
+Size, display format, icons and more can be set once in `nuxt.config.ts` (`app.use` in plain Vue projects), while values passed explicitly on a component still win.
 
 </template>
 </u-page-feature>
@@ -18994,15 +19003,15 @@ The outer `class` is merged with `ui.root` and can override the width.
 
 # InputNumber
 
-> Number input that shows thousands separators on blur, with decimal places, units and step buttons.
+> Number input that shows thousands separators or amount units on blur, with decimal places, units and step buttons.
 
 `v-model: number | null`.
 
 ## Usage
 
-### Decimal places and thousands separators
+### Decimal places
 
-`decimal` defaults to `false`, allowing only integers; a positive integer sets the number of decimal places, and `true` allows any number. `thousand-separator` defaults to `true`, showing thousands separators on blur; pass `false` for numbers such as years or codes that should not have them.
+`decimal` defaults to `false`, allowing only integers; a positive integer sets the number of decimal places, and `true` allows any number.
 
 <component-example name="input-number-decimal">
 
@@ -19010,9 +19019,184 @@ The outer `class` is merged with `ui.root` and can override the width.
 
 </component-example>
 
-- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is rounded and padded according to `decimal`, and thousands separators are shown.
+- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` and formatted by [`format`](#display-format).
 - Non-numeric characters and decimals beyond the set places cannot be typed, and pasted text is reverted too. When `decimal` is `false` or `0`, the decimal point cannot be typed.
-- On focus, the text switches to the editable form without separators. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
+- `decimal` only limits what the user types and steps; it never changes the value the parent passes in. When the bound value has more decimals than `decimal` allows, they are shown as they are, not rounded (with `decimal` set to `false`, `1234.1` shows as `1,234.1`), so bad data stays visible. Those decimals can be deleted or changed, but no more places can be added.
+- On focus, the text switches to the editable form without formatting. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
+
+### Display format
+
+`format` decides how the value is shown after blur, `comma` by default. On focus the text always switches to the editable form without formatting, and the bound value is always a number.
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Value
+    </th>
+    
+    <th>
+      Display (for <code>
+        123456789
+      </code>
+      
+      )
+    </th>
+    
+    <th>
+      Default unit
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+    </td>
+    
+    <td>
+      Thousands separators: <code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      No formatting, for years or codes: <code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      Amount in NTD, in Chinese 兆, 億 and 萬 groups: <code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      Amount in NTD, with separators in each group: <code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      Amount in thousands of NTD: <code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      Amount in thousands of NTD, with separators in each group: <code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Function
+    </td>
+    
+    <td>
+      <code>
+        (value: number, decimal: boolean | number) => string
+      </code>
+      
+      , returning your own text
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<component-example name="input-number-format">
+
+
+
+</component-example>
+
+- Amount formats leave out empty units, so `90000000` with `yuan` shows `9000 萬`; the thousand amount `123456` (12,345 萬 and 6 thousand) shows `1 億 2345 萬 6`.
+- In amount formats, decimals go on the last group, for example `12345.67` shows `1 萬 2345.67`; negative numbers start with `-`.
+- For the default units see [Unit](#unit) below; a `unit` you pass wins, and `:unit="false"` turns it off.
+- A function receives the bound value and the decimal setting used for display (with `decimal` padding and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
+
+```vue
+<ShuoInputNumber
+  v-model="amount"
+  :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`"
+/>
+```
+
+- `format` can have a site-wide default, but only as a built-in format string; pass functions on the component.
 
 ### Step buttons
 
@@ -19043,7 +19227,7 @@ In horizontal layout the decrement button takes the place of the left `icon` / `
 
 ### Unit
 
-When `unit` is `true`, "NTD" is shown ("元" in Traditional Chinese, switching with the locale). The text can be changed in [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#overridable-items); passing a string shows that text. Units vary in length, so the right padding follows the unit's actual width and the number never overlaps the unit.
+A string `unit` shows that text, and `false` shows none. `true` shows the unit that matches the format: "thousand NTD" when `format` is `kiloYuan` or `kiloYuanComma`, and "NTD" otherwise ("千元" and "元" in Traditional Chinese, switching with the locale); the text can be changed in [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#overridable-items). Without `unit`, `format` decides: `yuan` and `yuanComma` show "NTD", `kiloYuan` and `kiloYuanComma` show "thousand NTD" by default, and the other formats show no unit. Units vary in length, so the right padding follows the unit's actual width and the number never overlaps the unit.
 
 <component-example name="input-number-unit">
 
@@ -19051,7 +19235,7 @@ When `unit` is `true`, "NTD" is shown ("元" in Traditional Chinese, switching w
 
 </component-example>
 
-`unit` and `thousand-separator` can also have site-wide defaults; see [Configurable props](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props). The site-wide `unit` only accepts `true` / `false`.
+`unit` and `format` can also have site-wide defaults; see [Configurable props](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props). The site-wide `unit` only accepts `true` / `false`.
 
 ### Variants
 
@@ -20172,7 +20356,7 @@ The props are the same as Nuxt UI `UTextarea`.
 
 ## Auto-imports
 
-Components and the utilities below are auto-imported by the module, with no import needed. See the Utilities tab for parameters and examples:
+Components and the utilities below are auto-imported by the module, with no import needed (in plain Vue projects the `shuoUi()` Vite plugin provides them, in templates too). See the Utilities tab for parameters and examples:
 
 <table>
 <thead>
@@ -20241,10 +20425,18 @@ Components and the utilities below are auto-imported by the module, with no impo
       <code>
         formatNumberDisplay
       </code>
+      
+      , <code>
+        formatYuanDisplay
+      </code>
+      
+      , <code>
+        formatKiloYuanDisplay
+      </code>
     </td>
     
     <td>
-      Thousands separators and decimal places; see <a href="https://k90325248.github.io/shuo-ui/utils/format/number">
+      Thousands separators, decimal places and NTD / thousand NTD amounts; see <a href="https://k90325248.github.io/shuo-ui/utils/format/number">
         Number
       </a>
     </td>
@@ -20320,11 +20512,20 @@ import type { ShuoComponentDefaults } from '#shuo-ui/types/component-defaults';
 
 Component props types can also be imported from `#shuo-ui/types/components` (such as `InputTextProps` and `SelectMenuProps`); importing them from the `.vue` files still works.
 
+Plain Vue projects have no `#shuo-ui` alias. Import from the package's `runtime/types` instead, ending the path with `.js`:
+
+```ts
+import type { InputTextProps } from '@shuo/ui/runtime/types/components.js';
+import type { PageRequest } from '@shuo/ui/runtime/types/pagination.js';
+import type { ShuoComponentDefaults } from '@shuo/ui/runtime/types/component-defaults.js';
+```
+
 ## Notes on using Nuxt UI
 
 - Your project CSS must include `@import '@shuo/ui/css';` (after `@import 'tailwindcss'`). Otherwise Tailwind does not scan the classes inside the component library and some styles are missing.
 - Wrap form fields in `UFormField` with a `name`. The component then picks up the id, name, size, disabled and error state of `UFormField`, and triggers validation on input, blur and change. See [Size and UFormField](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#size-and-uformfield) for the size precedence.
 - Icons use Iconify (`i-lucide-*`). Icons used by the component library, and icons set in `shuoUi.components`, are added to the `@nuxt/icon` client bundle by the module automatically. Other icons passed as props in your pages must be added to `icon.clientBundle.icons` yourself, or keep the runtime icon API. If your project disables the runtime icon API (`icon.provider: 'none'`), install `@iconify-json/lucide` so the icons can be bundled at build time.
+- In plain Vue projects with `@iconify-json/lucide` installed, `shuoUi()` adds the icons used by the component library to the Nuxt UI client bundle. Icons set in `app.use(shuoUi, { components })` and other icons passed in your pages go in `shuoUi({ ui: { icon: { clientBundle: { icons: [...] } } } })`; otherwise they are loaded from Iconify at runtime.
 
 
 # LLMs.txt
@@ -20636,9 +20837,11 @@ The input types of the shared schemas accept `null` / `undefined` while editing,
 
 # Installation
 
-> Install and enable Shuo UI in a Nuxt project.
+> Install and enable Shuo UI in a Nuxt project or a plain Vue (Vite) project.
 
 ## Requirements
+
+Shuo UI works in Nuxt projects and in plain Vue projects built with Vite.
 
 <table>
 <thead>
@@ -20656,18 +20859,6 @@ The input types of the shared schemas accept `null` / `undefined` while editing,
 <tbody>
   <tr>
     <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
       <code>
         @nuxt/ui
       </code>
@@ -20679,44 +20870,80 @@ The input types of the shared schemas accept `null` / `undefined` while editing,
       </code>
     </td>
   </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+       (Nuxt projects)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue, Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      , <code>
+        >=7.0.0
+      </code>
+      
+       (plain Vue projects)
+    </td>
+  </tr>
 </tbody>
 </table>
 
 Runtime dependencies such as `date-fns`, `valibot` and `@vuepic/vue-datepicker` are installed along with the package.
 
-## Steps
-
-<steps level="3">
-
-### Install the package
+## Install the package
 
 Pin a version with a tag, and change it to the new tag when upgrading. See [GitHub Releases](https://github.com/k90325248/shuo-ui/releases) for the changes in each version; every component page also ends with that component's changelog.
 
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v3.3.2
+pnpm add github:k90325248/shuo-ui#v4.0.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v3.3.2
+npm install github:k90325248/shuo-ui#v4.0.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v3.3.2
+yarn add github:k90325248/shuo-ui#v4.0.0
 ```
 
 </code-group>
 
+`@nuxt/ui` must be installed in your project as well (`pnpm add @nuxt/ui`).
+
 <tip>
 
-We recommend also installing the lucide icon set (`pnpm add @iconify-json/lucide`): the built-in component icons (calendar, eye, download and so on) are then bundled into your site instead of being loaded from the network at runtime. Without it the components still work, and `@nuxt/icon` loads the icons at runtime.
+We recommend also installing the lucide icon set (`pnpm add @iconify-json/lucide`): the built-in component icons (calendar, eye, download and so on) are then bundled into your site instead of being loaded from the network at runtime. Without it the components still work, and the icons are loaded from Iconify at runtime.
 
 </tip>
 
+## Setup
+
+<tabs sync="project-type">
+<tabs-item label="Nuxt">
+<steps level="3">
+
 ### Enable the module
 
-`@nuxt/ui` must also be installed and listed in `modules`.
+`@nuxt/ui` must also be listed in `modules`.
 
 ```ts [nuxt.config.ts]
 export default defineNuxtConfig({
@@ -20743,12 +20970,89 @@ export default defineNuxtConfig({
 });
 ```
 
+</steps>
+</tabs-item>
+
+<tabs-item label="Vue">
+<steps level="3">
+
+### Add the Vite plugin
+
+`shuoUi()` includes the Nuxt UI Vite plugin (`@nuxt/ui/vite`) and sets up auto-imports for components and utilities, the built-in theme and icon bundling.
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [vue(), shuoUi()]
+});
+```
+
 <warning>
 
-The last line, `@import '@shuo/ui/css'`, makes Tailwind scan the classes used inside the component library (Tailwind does not scan `node_modules` by default). Without it, some styles (such as the loading icon size and layout) do not apply.
+Do not add Nuxt UI's `ui()` as well: both would register the auto-imports and the build fails. Put Nuxt UI options in `shuoUi({ ui: { ... } })` instead; see [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
 
 </warning>
+
+### Install the Vue plugins
+
+In `main.ts`, install the Nuxt UI and Shuo UI Vue plugins in this order. The locale, messages and component defaults go in `app.use(shuoUi, { ... })`.
+
+```ts [src/main.ts]
+import './assets/main.css';
+import { createApp } from 'vue';
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
+import App from './App.vue';
+
+createApp(App).use(ui).use(shuoUi).mount('#app');
+```
+
+Wrap your app in `UApp`; toasts, tooltips and the locale need it:
+
+```vue [src/App.vue]
+<template>
+  <UApp>
+    <RouterView />
+  </UApp>
+</template>
+```
+
+With vue-router installed, call `app.use(router)` as usual and Nuxt UI links use vue-router; without it, plain links are used automatically.
+
+### Load the styles
+
+Import Tailwind, Nuxt UI and the component library's source scan in the CSS that `main.ts` imports.
+
+```css [src/assets/main.css]
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import '@shuo/ui/css';
+```
+
+### Set up TypeScript
+
+The dev server and the build generate the auto-import types `auto-imports.d.ts` and `components.d.ts` in the project root. Add them to `include` in your `tsconfig`:
+
+```json [tsconfig.app.json]
+{
+  "include": ["src/**/*.ts", "src/**/*.vue", "auto-imports.d.ts", "components.d.ts"]
+}
+```
+
+These files contain paths to where packages are installed, so we recommend adding them to `.gitignore` and running the dev server or a build once before type checking.
+
 </steps>
+</tabs-item>
+</tabs>
+
+<warning>
+
+The last line of the CSS, `@import '@shuo/ui/css'`, makes Tailwind scan the classes used inside the component library (Tailwind does not scan `node_modules` by default). Without it, some styles (such as the loading icon size and layout) do not apply.
+
+</warning>
 
 ## Writing validation rules with Valibot
 
@@ -20760,7 +21064,7 @@ pnpm add valibot
 
 ## Locale
 
-Component texts are in Traditional Chinese by default and follow the Nuxt UI locale (`<UApp :locale>`), with English built in. For an English-only project, set `shuoUi: { locale: 'en' }` in `nuxt.config.ts`; see [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages) for other options.
+Component texts are in Traditional Chinese by default and follow the Nuxt UI locale (`<UApp :locale>`), with English built in. For an English-only project, set `shuoUi: { locale: 'en' }` in `nuxt.config.ts` (in plain Vue projects, `app.use(shuoUi, { locale: 'en' })`); see [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages) for other options.
 
 ## Versions and upgrades
 
@@ -20771,7 +21075,7 @@ Versions are released as git tags (`vMAJOR.MINOR.PATCH`). When upgrading, update
 
 > What Shuo UI is and where it fits.
 
-Shuo UI is a set of form components built on [Nuxt UI](https://ui.nuxt.com) and shipped as a Nuxt module. It lets several projects share the same form components and behavior without giving up anything Nuxt UI already offers.
+Shuo UI is a set of form components built on [Nuxt UI](https://ui.nuxt.com) and shipped as a Nuxt module; it also works in plain Vue projects built with Vite. It lets several projects share the same form components and behavior without giving up anything Nuxt UI already offers.
 
 ## Example
 
@@ -21336,8 +21640,8 @@ export default defineNuxtConfig({
 
       // inputNumber: number input
       inputNumber: {
-        unit: true, // The unit text comes from messages.inputNumber.unit
-        thousandSeparator: true
+        unit: true, // The unit text comes from messages.inputNumber (kiloUnit for kiloYuan)
+        format: 'comma' // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
       },
 
       // queryCard: query card
@@ -21360,6 +21664,12 @@ export default defineNuxtConfig({
   }
 });
 ```
+
+<tip>
+
+In plain Vue projects, put them in `app.use(shuoUi, { components: { ... } })` with the same content; see [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
+
+</tip>
 
 ## Configurable props
 
@@ -21445,19 +21755,19 @@ Only the props in the table below can be set site-wide. State props such as `dis
         unit
       </code>
       
+       (follows <code>
+        format
+      </code>
+      
+       when unset; only boolean site-wide), <code>
+        format
+      </code>
+      
        (<code>
-        false
+        comma
       </code>
       
-      ; only boolean site-wide), <code>
-        thousandSeparator
-      </code>
-      
-       (<code>
-        true
-      </code>
-      
-      ), <code>
+      ; built-in formats only site-wide), <code>
         buttons
       </code>
       
@@ -22095,7 +22405,7 @@ Only the props in the table below can be set site-wide. State props such as `dis
 </tbody>
 </table>
 
-Components or props outside this list cause a type error in `nuxt.config.ts`. Values that skip type checking (such as environment variables) are ignored at runtime with a console warning.
+Components or props outside this list cause a type error in `nuxt.config.ts` (or `app.use` in plain Vue projects). Values that skip type checking (such as environment variables) are ignored at runtime with a console warning.
 
 ## Rules
 
@@ -22103,12 +22413,13 @@ Components or props outside this list cause a type error in `nuxt.config.ts`. Va
 - **ui is merged per slot**: with a site-wide `radioGroup.ui.fieldset` and a page passing `:ui="{ item: '...' }"`, both apply. If the page also passes `fieldset`, the page value replaces the site-wide one (classes are not concatenated). The result is then merged with the component's built-in styles using tailwind-merge, as in [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop). The title bar parts of `queryCard.ui` and `listCard.ui` (`bar`, `icon`, `title`, `headerRight`) share the same built-in styles; to make both cards' titles match, set the same values on both.
 - **Other values are replaced as a whole**: arrays (such as `yearRange`) are not concatenated with the built-in value.
 - **clear also looks at required fields**: `selectMenu.clear`, `datepicker.clear` and `file.clear` do not apply to components inside a `required` `UFormField`, which hide the clear button by default; `clear` passed on the page still wins.
-- `inputNumber.unit` site-wide only decides whether a unit is shown by default and only accepts `true` / `false`; the unit text comes from `messages.inputNumber.unit`. A single field can still pass `unit="pcs"` or `:unit="false"`.
+- `inputNumber.unit` site-wide only decides whether a unit is shown by default and only accepts `true` / `false`; the unit text comes from `messages.inputNumber.unit` (`kiloUnit` for thousand amounts). When it is not set, `format` decides: amount formats show a unit by default, the others do not. A single field can still pass `unit="pcs"` or `:unit="false"`.
+- `inputNumber.format` site-wide only accepts the built-in formats `comma`, `plain`, `yuan`, `yuanComma`, `kiloYuan` and `kiloYuanComma`; pass a display function on the component.
 - After setting `labelKey` / `valueKey` site-wide to `{ Code, Name }`, if a page's items are still `{ label, value }`, pass `label-key="label" value-key="value"` on that component. Radio and checkbox groups still bind string values, so convert numeric codes from the back end to strings first. In development mode, when items are missing a field, the console warning says whether the field name was passed explicitly or came from the site-wide setting (for example `(source: valueKey from the site-wide setting components.selectMenu.valueKey)`).
 
 <warning>
 
-The settings reach the browser through `runtimeConfig.public`, so they must be JSON-serializable: **no functions** (for example, the `(defaults) => string` form of `ui` only works on a single component), and no secrets. They can be overridden at runtime with `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` environment variables, as with any Nuxt runtimeConfig.
+The settings reach the browser through `runtimeConfig.public`, so they must be JSON-serializable: **no functions** (for example, the `(defaults) => string` form of `ui` only works on a single component), and no secrets. They can be overridden at runtime with `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` environment variables, as with any Nuxt runtimeConfig; plain Vue projects have no such override.
 
 </warning>
 
@@ -22326,10 +22637,17 @@ const locale = ref<keyof typeof locales>('zh-TW');
 </script>
 ```
 
+- Plain Vue projects work the same way: replace `<NuxtPage />` with `<RouterView />` or your own content, and import `ref` from `vue`.
 - Components pick texts by the `code` of the Nuxt UI locale (such as `zh-TW` or `en`), and components already on screen update immediately when it changes.
 - With `@nuxtjs/i18n`, pass the Nuxt UI locale that matches the current locale to `UApp`; see Nuxt UI's [I18n](https://ui.nuxt.com/docs/getting-started/integrations/i18n/nuxt).
 - Error messages of validation rules (`requiredText` and others) are produced at validation time, so validating again after switching gives the new locale.
 - The month and weekday names of the date picker calendar follow the locale; the ROC or Gregorian year is still decided by `roc`.
+
+<tip>
+
+In plain Vue projects, the `shuoUi.locale`, `messages` and `locales` settings below in `nuxt.config.ts` go in `app.use(shuoUi, { ... })` with the same content.
+
+</tip>
 
 ### When no locale is set
 
@@ -22520,7 +22838,19 @@ An added locale does not change the language of the date picker calendar; month 
         true
       </code>
       
-      ), <code>
+       or <code>
+        format
+      </code>
+      
+       is an NTD amount), <code>
+        kiloUnit
+      </code>
+      
+       (the unit when <code>
+        format
+      </code>
+      
+       is a thousand-NTD amount), <code>
         increment
       </code>
       
@@ -22897,7 +23227,7 @@ A single component can also override texts with props, such as `<ShuoFile placeh
 
 # Module options
 
-> Configure the component library with shuoUi in nuxt.config.ts.
+> Configure the component library with shuoUi in nuxt.config.ts, or with the Vite and Vue plugins in plain Vue projects.
 
 ## Usage
 
@@ -22971,6 +23301,50 @@ Whether to fix stuck toasts. A reka-ui 2.11.0 bug: if the last toast is closed w
 </field>
 </field-group>
 
+## Plain Vue projects
+
+Plain Vue (Vite) projects have no `nuxt.config.ts`, so the options are split in two: the ones needed at build time go in `shuoUi()` in `vite.config.ts`, and the rest go in `app.use(shuoUi, { ... })` in `main.ts`. The options mean the same as above.
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    shuoUi({
+      prefix: 'Shuo',
+      theme: true,
+      css: true,
+      // Passed to the Nuxt UI Vite plugin, such as theme colors
+      ui: { ui: { colors: { primary: 'blue' } } }
+    })
+  ]
+});
+```
+
+```ts [src/main.ts]
+createApp(App)
+  .use(ui)
+  .use(shuoUi, {
+    locale: 'zh-TW',
+    messages: {},
+    locales: {},
+    components: {},
+    toastPauseFix: true
+  })
+  .mount('#app');
+```
+
+<field-group>
+<field default="{}" name="ui" type="NuxtUIOptions">
+
+`shuoUi()` only: options for the Nuxt UI Vite plugin (`@nuxt/ui/vite`), such as `ui` (the theme, in place of `app.config.ts` in Nuxt projects), `colorMode` and `icon`. The built-in theme is used as defaults and these settings take precedence. Do not add Nuxt UI's `ui()` as well.
+
+</field>
+</field-group>
+
 
 # Theming
 
@@ -22985,6 +23359,8 @@ export default defineAppConfig({
   ui: { colors: { primary: 'blue', neutral: 'slate' } }
 });
 ```
+
+Plain Vue projects have no `app.config.ts`; put the same settings in the Vite plugin as `shuoUi({ ui: { ui: { colors: { ... } } } })`. See [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
 
 ### Preview themes on the docs site
 
@@ -23125,7 +23501,7 @@ export default defineAppConfig({
 
 <tip>
 
-To skip the built-in theme entirely, set `shuoUi: { theme: false }` and configure `ui.input`, `ui.formField` and the rest yourself.
+To skip the built-in theme entirely, set `shuoUi: { theme: false }` (`shuoUi({ theme: false })` in plain Vue projects) and configure `ui.input`, `ui.formField` and the rest yourself.
 
 </tip>
 
@@ -23373,218 +23749,234 @@ The `class` you pass goes on the component's outer element, merged after `ui.roo
 </table>
 
 
-# v3.0.0
+# v4.0.0
 
-> Released on November 2, 2026
+> Released on December 8, 2026
 
-Existing attachments in the file input are now downloaded on click and can be removed by the user. `ShuoFile`'s `fileUrl` is removed; read the upgrade notes below before upgrading.
+Shuo UI now works in plain Vue projects built with Vite. The number input gains display formats for NTD and thousand-NTD amounts, and `ShuoInputNumber`'s `thousandSeparator` is replaced by `format`; read the upgrade notes below before upgrading.
 
 ## ✨ Highlights
 
-### ⬇️ Existing attachments download on click
+### 🟩 Plain Vue (Vite) projects
 
-`ShuoFile` adds `download`: it is called only when the download button is pressed for an existing attachment, so pages no longer need to fetch the file up front and put it in `v-model`. Auth headers, POST and the like are up to the page. Return a `Blob` to have the component save it under `file-name`, or nothing if the page handled the download itself (for example by opening a new tab). While downloading, the button shows a spinner and ignores repeated clicks, a failure shows a toast, and the passed `signal` is aborted on unmount: [Existing attachments in File](https://k90325248.github.io/shuo-ui/components/phone-file/file#existing-attachments)
+Besides the Nuxt module, Shuo UI can now be used in plain Vue projects. The Vite plugin `@shuo/ui/vite` includes the Nuxt UI Vite plugin and sets up auto-imports for components and utilities (in templates too), the built-in theme and icon bundling; the Vue plugin `@shuo/ui/vue-plugin` sets the locale, messages and component defaults. See the "Vue" tab of [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation):
 
-```vue
-<ShuoFile
-  v-model="file"
-  :file-name="attachment.name"
-  :download="(signal) => $fetch < Blob > (attachment.url, { headers, responseType: 'blob', signal })"
-/>
+```ts
+// vite.config.ts
+import vue from '@vitejs/plugin-vue';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({ plugins: [vue(), shuoUi()] });
 ```
 
-### ✖️ Existing attachments can be removed, and clearing empties the field
+```ts
+// src/main.ts
+import ui from '@nuxt/ui/vue-plugin';
+import shuoUi from '@shuo/ui/vue-plugin';
 
-`ShuoFile` adds `clear`, following the same rules as the select menu and date picker: on by default, off by default inside a `required` `UFormField`, and configurable site-wide with `components.file.clear`. The clear button now also removes an existing attachment. Clearing sets `v-model` to `null` and `file-name` to `''`, leaving the field completely empty so a new file can be selected. Bind `v-model:file-name` so the page can tell from `''` that the user removed the existing attachment: [Clearing in File](https://k90325248.github.io/shuo-ui/components/phone-file/file#clearing)
+createApp(App)
+  .use(ui)
+  .use(shuoUi, { components: { inputNumber: { format: 'yuan' } } })
+  .mount('#app');
+```
+
+- Do not add Nuxt UI's `ui()` as well; put Nuxt UI options in `shuoUi({ ui: { ... } })` instead. See [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
+- Without vue-router installed, Nuxt UI links fall back to plain links automatically.
+- Import types from `@shuo/ui/runtime/types/*.js` (the `#shuo-ui` alias exists only in Nuxt projects); see [Auto-imports and types](https://k90325248.github.io/shuo-ui/getting-started/advanced/auto-imports#types).
+- Nothing changes for Nuxt projects.
+
+### 💰 Amount display formats for the number input
+
+`ShuoInputNumber` adds `format`, which decides how the value is shown after blur. Focus still shows the editable text without formatting, and the bound value is always a number: [Display format in InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number#display-format)
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Value
+    </th>
+    
+    <th>
+      <code>
+        123456789
+      </code>
+      
+       shows as
+    </th>
+    
+    <th>
+      Default unit
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+      
+       (default)
+    </td>
+    
+    <td>
+      <code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+</tbody>
+</table>
 
 ```vue
-<ShuoFile v-model="file" v-model:file-name="fileName" :download="download" :clear="canRemove" />
+<ShuoInputNumber v-model="amount" format="yuan" />
+<!-- 1 億 2345 萬 6789 NTD -->
+<ShuoInputNumber v-model="amount" :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`" />
 ```
+
+- Amount formats leave out empty units (`90000000` shows `9000 萬`), put decimals on the last group, and start negative numbers with `-`.
+- Without `unit`, the format decides the unit: "元" / "千元" in Chinese, "NTD" / "thousand NTD" in English. A given `unit` wins and `:unit="false"` turns it off. The thousand-NTD text can be overridden with the new `messages.inputNumber.kiloUnit`.
+- The site-wide default `components.inputNumber.format` accepts the built-in strings only; pass custom functions on the component.
+- New auto-imported helpers `formatYuanDisplay` and `formatKiloYuanDisplay` show the same amount text in tables or read-only views: [Number formatting](https://k90325248.github.io/shuo-ui/utils/format/number#formatyuandisplay)
 
 ## ⚠️ Upgrade notes
 
-### `fileUrl` is removed; use `download`
+### `thousandSeparator` is now `format`
 
-`ShuoFile` no longer accepts `file-url`, and passing it downloads nothing; an existing attachment without `download` only shows its name, with the select file button at the end. Search your project for `file-url` and `fileUrl` and pass a download function instead:
-
-```vue
-<!-- 2.x -->
-<ShuoFile v-model="file" :file-name="name" :file-url="url" />
-<!-- 3.0.0 -->
-<ShuoFile
-  v-model="file"
-  :file-name="name"
-  :download="(signal) => $fetch < Blob > (url, { responseType: 'blob', signal })"
-/>
-```
-
-Pages that pre-fetched the attachment to send auth headers and put it in `v-model` as a `File` can keep `v-model` at `null` and show the existing attachment with `file-name` and `download`.
-
-### When the clear button is shown
-
-- **Existing attachments show a clear button:** previously only a local `File` could be cleared. After upgrading, an existing attachment with only `file-name` shows a clear button too; pass `:clear="false"` where removal is not allowed.
-- **Hidden by default in required fields:** inside a `required` `UFormField`, a local `File` no longer shows a clear button either; users can still select another file to replace it. Pass `clear` explicitly when you want it.
-- **Clearing also empties the file name:** previously, clearing a local `File` went back to showing `file-name`; now `file-name` is cleared to `''` as well.
-
-## 📖 Docs site
-
-- **2.x docs:** once 3.0.0 is deployed, the site root shows the 3.x docs and the 2.x docs move to `v2/`; switch between them with the version menu in the header.
-- The File page rewrites the [Existing attachments](https://k90325248.github.io/shuo-ui/components/phone-file/file#existing-attachments) section and adds a [Clearing](https://k90325248.github.io/shuo-ui/components/phone-file/file#clearing) section; the [Component defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) page adds `file.clear`.
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.0.0
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.0.0)
-
-
-# v3.1.0
-
-> Released on November 5, 2026
-
-The number input adds step buttons; the date picker can set the first day of the week, show the weekday in the input and use a separate display separator; the radio group adds a card appearance. Without the new props everything works as in 3.0.0, so upgrading needs no code changes.
-
-## ✨ Highlights
-
-### ➕ Number input: step buttons
-
-`ShuoInputNumber` adds `buttons` (off by default), `step` (`1` by default), `min`, `max` and `orientation` (`horizontal` puts decrement left and increment right; `vertical` stacks both on the right). Arrow keys step once, PageUp / PageDown step 10 times, Home / End jump to `min` / `max`, and holding a button keeps stepping. Steps are computed in decimal, so repeatedly adding `0.25` has no floating-point error. From an empty value both buttons start at `min` (or `0`), and each step triggers form validation: [Step buttons in InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number#step-buttons)
+`ShuoInputNumber`'s `thousand-separator` and the site-wide `components.inputNumber.thousandSeparator` are removed and have no effect. The default display is still thousands separators, so pages that never used this prop need no change. Search your project for `thousand-separator` and `thousandSeparator`:
 
 ```vue
-<ShuoInputNumber v-model="hours" buttons :step="0.25" :min="0.25" :max="24" :decimal="2" unit="hr" />
+<!-- 3.x -->
+<ShuoInputNumber v-model="year" :thousand-separator="false" />
+<!-- 4.0.0 -->
+<ShuoInputNumber v-model="year" format="plain" />
 ```
-
-`min` and `max` only limit the buttons and keys; typed values outside the range are not corrected, so keep validating ranges in the schema. To show the buttons across the project, set the site-wide default `components.inputNumber.buttons: true`. Without `buttons`, `step`, `min` or `max`, the arrow keys and layout are the same as in 3.0.0.
-
-### 📅 Date picker: week start
-
-`ShuoDatepicker` adds `week-start` (`0` is Sunday, `1` is Monday, and so on; `0` by default). The weekday header and the six-week grid both start from that day, and ranges, `min-date` and `max-date` behave the same. The value can change at any time and an already mounted component applies it the next time the calendar opens, so users can switch between Monday and Sunday on a settings page: [Week start and weekday display in Datepicker](https://k90325248.github.io/shuo-ui/components/date/datepicker#week-start-and-weekday-display)
-
-```vue
-<ShuoDatepicker v-model="date" :week-start="settings.weekStart" />
-```
-
-It can also be set site-wide; an explicit prop wins:
 
 ```ts
-export default defineNuxtConfig({
-  shuoUi: {
-    components: {
-      datepicker: { weekStart: 1 }
+// nuxt.config.ts
+shuoUi: {
+  components: {
+    // 3.x: inputNumber: { thousandSeparator: false }
+    inputNumber: {
+      format: 'plain';
     }
   }
-});
+}
 ```
 
-### 🗓️ Date picker: weekday in the input
+### Decimals beyond `decimal` are shown as they are
 
-`show-weekday` appends the weekday to the date, for example "2026/11/05 (Thu)", or "2026/11/05（星期四）" in Traditional Chinese; display only, `v-model` does not change. It applies to `date`, `datetime` and `datetime-second` (the time follows the weekday), `year` and `month` ignore it, and each end of a range shows its own. Override the format and names with `messages.datepicker.weekday` and `weekdays`, or set `components.datepicker.showWeekday` site-wide.
-
-```vue
-<ShuoDatepicker v-model="date" show-weekday :roc="false" separator="-" display-separator="-" />
-```
-
-### ➖ Date picker: display separator
-
-`display-separator` sets the separator of the date shown in the input (`/` by default). `separator` still only decides the bound value's format, so the two are set separately: the example above binds `2026-11-05` and shows "2026-11-05 (Thu)". Without `display-separator` the display still uses slashes, as in 3.0.0. Year and year-month modes follow the message formats. A Gregorian-year project can set it once site-wide:
-
-```ts
-export default defineNuxtConfig({
-  shuoUi: {
-    components: {
-      datepicker: { roc: false, separator: '-', displaySeparator: '-' }
-    }
-  }
-});
-```
-
-### 🃏 Radio group: card appearance
-
-`ShuoRadioGroup` adds `variant` (`list`, `card`) and `indicator` (`start`, `end`, `hidden`), which work with every `orientation` (including `grid` and `auto`), `label-key` / `value-key` / `description-key` and `#item-append`. Horizontal cards shrink when space runs out, truncating long text with the full text in a Tooltip; vertical and `grid` cards fill the width. Form errors, disabled items and keyboard focus all have matching card styles. New `#label` and `#description` slots let you put custom content in a card: [Card appearance in RadioGroup](https://k90325248.github.io/shuo-ui/components/choice/radio-group#card-appearance)
-
-```vue
-<ShuoRadioGroup
-  v-model="theme"
-  :items="themes"
-  variant="card"
-  orientation="grid"
-  indicator="hidden"
-  :ui="{ fieldset: 'grid-cols-3', item: 'min-w-0', wrapper: 'w-full', description: 'w-full' }"
->
-  <template #description="{ item }">
-    <ThemePreview :theme="item.value" />
-  </template>
-</ShuoRadioGroup>
-```
-
-Checkboxes and checkbox groups still do not support `variant` or `indicator`; the radio group does not support Nuxt UI's `table` or `highlight`.
+When the bound value had more decimals than `decimal` allows, it used to be rounded for display (`1234.1` with `decimal` set to `false` showed `1,234`), and focusing and leaving the field wrote the rounded value back. Now it shows `1,234.1` and blur no longer rewrites the bound value; those decimals can be deleted or changed but not extended. `decimal` only limits what the user types and steps; to limit the decimals of your data, check them in the schema or handle them before submitting.
 
 ## 📖 Docs site
 
-- The InputNumber page adds a [Step buttons](https://k90325248.github.io/shuo-ui/components/text/input-number#step-buttons) section (hours, time entry ID and minutes examples) and an example with validation; the earlier "no `min` or `max`" tip is removed.
-- The Datepicker page adds a [Week start and weekday display](https://k90325248.github.io/shuo-ui/components/date/datepicker#week-start-and-weekday-display) section, and [ROC years and separators](https://k90325248.github.io/shuo-ui/components/date/datepicker#roc-years-and-separators) adds `display-separator`.
-- The RadioGroup page adds [Card appearance](https://k90325248.github.io/shuo-ui/components/choice/radio-group#card-appearance), card grid and custom card content examples, and the Slots table adds `label` and `description`.
-- The [Component defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) page adds `inputNumber.buttons`, `inputNumber.orientation`, `datepicker.displaySeparator`, `datepicker.weekStart` and `datepicker.showWeekday`; the [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages) page adds `inputNumber.increment`, `inputNumber.decrement`, `datepicker.weekday` and `datepicker.weekdays`.
+- **3.x docs:** after 4.0.0 is deployed, the site root serves the 4.x docs and the 3.x docs move to `v3/`; switch between them with the version menu in the header.
+- The setup on the [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) page is split into Nuxt and Vue tabs; [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects), Theming, Locales and messages, Component defaults, and Auto-imports and types now cover plain Vue projects.
+- The InputNumber page adds [Display format](https://k90325248.github.io/shuo-ui/components/text/input-number#display-format), and the [Number formatting](https://k90325248.github.io/shuo-ui/utils/format/number) page adds `formatYuanDisplay` and `formatKiloYuanDisplay`.
 
 ## 📦 Installation
 
 ```bash
-pnpm add github:k90325248/shuo-ui#v3.1.0
+pnpm add github:k90325248/shuo-ui#v4.0.0
 pnpm add @iconify-json/lucide # recommended, icons are bundled
 ```
 
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
+In Nuxt projects, enable the module in `nuxt.config.ts`; in plain Vue projects, add `shuoUi()` to `vite.config.ts` and install the Vue plugin in `main.ts`. Both need `@import '@shuo/ui/css';` in your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
 
 ## 📋 Requirements
 
@@ -23602,259 +23994,6 @@ Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your 
 </thead>
 
 <tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.1.0)
-
-
-# v3.2.0
-
-> Released on November 5, 2026
-
-The number input now centers the number between horizontal step buttons by default; the date picker puts `aria-label` and `aria-labelledby` on the input when it is not wrapped in `UFormField`. Number inputs without step buttons work as in 3.1.0.
-
-## ✨ Highlights
-
-### ➕ Number input: centered between horizontal buttons
-
-When `ShuoInputNumber` has `buttons` in horizontal layout (`orientation="horizontal"`, the default), the built-in `ui.base` is now `text-center`, so the number sits between the decrement and increment buttons. Vertical layout (both buttons stacked on the right) and fields without buttons stay `text-right`. `ui.base` still overrides it; pass `text-right` or `text-left` to align it right or left: [Centered numbers in InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number#centered-numbers)
-
-```vue
-<!-- Centered by default -->
-<ShuoInputNumber v-model="hours" buttons :step="0.25" :decimal="2" unit="hr" />
-<!-- Keep the 3.1.0 right alignment -->
-<ShuoInputNumber v-model="hours" buttons :ui="{ base: 'text-right' }" />
-```
-
-## ⚠️ Upgrade notes
-
-### Numbers between horizontal step buttons are centered
-
-Fields that use `buttons` (horizontal layout) since 3.1.0 change from right-aligned to centered after upgrading. Pass `:ui="{ base: 'text-right' }"` to keep them right-aligned. When `ui.base` uses the function form, horizontal buttons now pass `text-center` as the default (no longer `text-right`), so for example `defaults.replace('text-right', 'text-left')` has no effect there; pass the alignment class you want directly instead. Vertical layout and fields without buttons are unchanged.
-
-## 🐛 Bug Fixes
-
-- **ShuoDatepicker had no accessible name outside UFormField:** The component put every HTML attribute on its outer container, so `aria-label` and `aria-labelledby` never reached the native input, and fields not wrapped in `UFormField` (such as inline date fields in tables or filter bars) had no accessible name. Both attributes now go on the input and are kept when a `mode`, `roc` or `range` change rebuilds it; other attributes stay on the outer container. Fields inside `UFormField` still take their name from the label.
-
-## 📖 Docs site
-
-- The InputNumber page's [Step buttons](https://k90325248.github.io/shuo-ui/components/text/input-number#step-buttons), [Centered numbers](https://k90325248.github.io/shuo-ui/components/text/input-number#centered-numbers) and styling table cover the centered default with horizontal buttons and how to override it.
-- The Datepicker page's [Styling](https://k90325248.github.io/shuo-ui/components/date/datepicker#styling) notes that `aria-label` and `aria-labelledby` go on the input.
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.0
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.0)
-
-
-# v3.2.1
-
-> Released on November 12, 2026
-
-Fixes `ShuoDatepicker` ignoring date clicks inside a modal `UModal` or `USlideover`. Upgrading from 3.2.0 needs no code changes.
-
-## 🐛 Bug Fixes
-
-- **ShuoDatepicker ignored date clicks inside Modal and Slideover:** a modal Reka Dialog sets `pointer-events: none` on `body`, and the calendar menu, teleported to `body`, inherited it, so clicks fell through to the dialog behind it and never reached `v-model`. The menu now sets `pointer-events: auto`; single and range picking both update the value, and the dialog stays open after the calendar closes.
-- **Keyboard focus was pulled back and Esc closed the dialog too:** the menu sat outside the dialog's focus trap, so after opening the calendar with Enter focus went back to the dialog and the arrow keys could not move between dates; Esc with the calendar open also closed the dialog. Focus moves inside the menu and Esc no longer reach the dialog, so Esc closes only the calendar and returns focus to the input, and Esc on other elements in the dialog still closes it.
-
-Projects that worked around this with a global `.form-datepicker-menu { pointer-events: auto; }` rule, or by checking for an open calendar in the `UModal` `content.onEscapeKeyDown`, can remove the workaround after upgrading.
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.1
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.0
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.1)
-
-
-# v3.2.2
-
-> Released on November 17, 2026
-
-Raises the minimum `@nuxt/ui` version to `4.12.2` to patch a critical security vulnerability, and fixes the full-text tooltip closing right away when keyboard focus moves between options in a group. Upgrading from 3.2.1 needs no code changes, but your project's `@nuxt/ui` must be upgraded to `4.12.2` or later as well.
-
-## 🔒 Security
-
-- **Minimum @nuxt/ui is now ^4.12.2 (GHSA-x9jw-j844-v24h, CVSS 9.8):** before 4.12.2, Nuxt UI components passed `as` straight to reka-ui's `Primitive`, so an object carrying a `template` was compiled and run by Vue's CJS server renderer during SSR. Projects that render untrusted markdown through Comark or MDC (`@nuxt/content`), or let untrusted data reach `app.config.ui` or `<UTheme :props>`, could have arbitrary commands run on the server. Shuo UI components do not use `as`, `resolveAs` or `UTheme` themselves, but they share your project's `@nuxt/ui`, so the peer dependency minimum is raised and installing will prompt you to upgrade.
-
-To upgrade:
-
-```bash
-pnpm add @nuxt/ui@^4.12.2
-```
-
-## 🐛 Bug Fixes
-
-- **Full-text tooltip closed right away when moving focus between options:** when Tab in `ShuoCheckboxGroup` or the arrow keys in `ShuoRadioGroup` moved to another truncated option, the tooltip closed and reopened, and the old tooltip, not yet unmounted, received Reka's open event and closed the new one with it. The tooltip now stays open while focus is inside the group and updates to the current option's text and position; it still closes when focus leaves the group.
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.2.2
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
   <tr>
     <td>
       <code>
@@ -23868,70 +24007,7 @@ Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your 
       </code>
     </td>
   </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.2.2)
-
-
-# v3.3.0
-
-> Released on November 19, 2026
-
-The date picker adds time-only modes for hours and minutes, with or without seconds. This release only adds features; upgrading from 3.2.2 needs no code changes.
-
-## ✨ Highlights
-
-### 🕒 Date picker: time only
-
-`ShuoDatepicker` adds `mode="time"` (hours and minutes) and `mode="time-second"` (with seconds). The menu opens straight to the time panel with no calendar, and the bound value is a 24-hour `HH:mm` / `HH:mm:ss` string. The menu stays open while adjusting; clicking outside or pressing Esc keeps the current value. With `range` it binds `[start, end]`, and the start time cannot be later than the end time: [Datepicker modes](https://k90325248.github.io/shuo-ui/components/date/datepicker#modes)
-
-```vue
-<ShuoDatepicker v-model="time" mode="time" />
-<!-- '14:02' -->
-<ShuoDatepicker v-model="time" mode="time-second" />
-<!-- '14:02:09' -->
-<ShuoDatepicker v-model="hours" mode="time" range />
-<!-- ['09:00', '18:00'] -->
-```
-
-- In the time-only modes the trailing icon is a clock, set with the new `time-icon` (`i-lucide-clock` by default) or site-wide with `components.datepicker.timeIcon`.
-- `roc`, `separator`, `display-separator`, `min-date`, `max-date`, `year-range`, `week-start` and `show-weekday` have no effect in these modes.
-- A bound value that does not match the format (such as `24:00`, or `08:05` for `time-second`) is cleared with a warning, as in the other modes.
-- `formatDateDisplay` and `parseDateValue` also accept `time` and `time-second`: [Date formatting](https://k90325248.github.io/shuo-ui/utils/format/date)
-
-## 📖 Docs site
-
-- The Datepicker page's [Modes](https://k90325248.github.io/shuo-ui/components/date/datepicker#modes) section and example include `time` and `time-second`, and [Icons and clear button](https://k90325248.github.io/shuo-ui/components/date/datepicker#icons-and-clear-button) covers `time-icon`.
-- `timeIcon` is added to `datepicker` in [Component defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props).
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.0
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
+  
   <tr>
     <td>
       Nuxt
@@ -23941,20 +24017,26 @@ Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your 
       <code>
         ^4.6.2
       </code>
+      
+       (Nuxt projects)
     </td>
   </tr>
   
   <tr>
     <td>
-      <code>
-        @nuxt/ui
-      </code>
+      Vue, Vite
     </td>
     
     <td>
       <code>
-        ^4.12.2
+        ^3.5.0
       </code>
+      
+      , <code>
+        >=7.0.0
+      </code>
+      
+       (plain Vue projects)
     </td>
   </tr>
 </tbody>
@@ -23962,147 +24044,7 @@ Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your 
 
 ---
 
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.0)
-
-
-# v3.3.1
-
-> Released on November 24, 2026
-
-Fixes stuck Nuxt UI toasts: after certain interactions, the next toast showed no progress bar and never closed on its own. Upgrading from 3.3.0 needs no code changes.
-
-## 🐛 Bug Fixes
-
-- **New toasts had no progress bar and never closed:** a bug in reka-ui 2.11.0 (the latest release). If the last toast was closed while the pointer was over it (calling `toast.remove()`, clicking an action, swiping it away, or clicking X in browsers where buttons do not take focus on click), the toasts stayed paused and the next toast never started its timer. Shuo UI now has reka-ui resume the timer when a new toast appears and nothing should pause it (the window is focused and neither the pointer nor focus is on the toasts). Toasts still pause while hovered and while the window is unfocused.
-
-## ✨ New option
-
-- **shuoUi.toastPauseFix (default true):** turns the fix above on or off; set it to `false` to disable it. The fix and this option will be removed once reka-ui fixes the bug: [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options)
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.1
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.2
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.1)
-
-
-# v3.3.2
-
-> Released on December 3, 2026
-
-Fixes the accessible name of card radio groups under `@nuxt/ui` 4.13. Upgrading from 3.3.1 needs no code changes.
-
-## 🐛 Bug Fixes
-
-- **Card radio buttons included the description in their name:** `@nuxt/ui` 4.13.0 changed the item markup for `variant="card"`, so a radio button's accessible name became the text of the whole card, such as "Express Same day" instead of "Express". `ShuoRadioGroup` now names card radio buttons by the item label only, with the same result on `@nuxt/ui` 4.12.2 and 4.13: [Card appearance](https://k90325248.github.io/shuo-ui/components/choice/radio-group#card-appearance)
-
-## 📦 Installation
-
-```bash
-pnpm add github:k90325248/shuo-ui#v3.3.2
-pnpm add @iconify-json/lucide # recommended, icons are bundled
-```
-
-Enable the module in `nuxt.config.ts` and add `@import '@shuo/ui/css';` to your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
-
-## 📋 Requirements
-
-<table>
-<thead>
-  <tr>
-    <th>
-      Package
-    </th>
-    
-    <th>
-      Version
-    </th>
-  </tr>
-</thead>
-
-<tbody>
-  <tr>
-    <td>
-      Nuxt
-    </td>
-    
-    <td>
-      <code>
-        ^4.6.2
-      </code>
-    </td>
-  </tr>
-  
-  <tr>
-    <td>
-      <code>
-        @nuxt/ui
-      </code>
-    </td>
-    
-    <td>
-      <code>
-        ^4.12.2
-      </code>
-    </td>
-  </tr>
-</tbody>
-</table>
-
----
-
-- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v3.3.2)
+- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v4.0.0)
 
 
 # Months
@@ -24719,7 +24661,7 @@ parseDateValue('2026-10-15', 'date', '-'); // Date
 
 # Number
 
-> Number display with thousands separators and fixed decimal places.
+> Number display with thousands separators, amount units and fixed decimal places.
 
 ## Usage
 
@@ -24736,7 +24678,7 @@ API data and bound values stay numbers and are formatted only for display. Call 
 </template>
 ```
 
-The function is auto-imported by the module and uses the same rules as [InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number) shows after blur. Do not write strings with commas or padded zeros back into the data.
+The functions are auto-imported by the module and use the same rules as [InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number) shows after blur: `formatNumberDisplay` matches the `comma` format (`plain` without separators), `formatYuanDisplay` matches `yuan` and `yuanComma`, and `formatKiloYuanDisplay` matches `kiloYuan` and `kiloYuanComma`. Do not write strings with commas or padded zeros back into the data.
 
 ## API
 
@@ -24774,9 +24716,73 @@ Whether to add thousands separators, `true` by default.
 
 <note>
 
-The `decimal` of `ShuoInputNumber` defaults to `false` (integers only), unlike the default here, which keeps decimals.
+The `decimal` of `ShuoInputNumber` defaults to `false` (integers only), unlike the default here, which keeps decimals. The input also shows decimals beyond `decimal` as they are instead of rounding them.
 
 </note>
+
+### formatYuanDisplay
+
+```ts
+formatYuanDisplay(
+  value: number | null | undefined,
+  decimal?: boolean | number,
+  thousandSeparator?: boolean
+): string
+```
+
+Shows an amount in NTD in Chinese 兆, 億 and 萬 groups, leaving out empty units, without a currency. Decimals go on the last group and negative numbers start with `-`; empty and non-finite values return an empty string.
+
+<field-group>
+<field name="value" type="number | null | undefined" :required="true">
+
+The amount to display, in NTD.
+
+</field>
+
+<field name="decimal" type="boolean | number">
+
+Decimal places, with the same rules as `formatNumberDisplay`, `true` by default. With fixed places, padded decimals are left out when the last group is 0 (`10000` shows `1 萬`).
+
+</field>
+
+<field name="thousandSeparator" type="boolean">
+
+Whether to add thousands separators inside each group, `false` by default; with `true`, `123456789` shows `1 億 2,345 萬 6,789`.
+
+</field>
+</field-group>
+
+### formatKiloYuanDisplay
+
+```ts
+formatKiloYuanDisplay(
+  value: number | null | undefined,
+  decimal?: boolean | number,
+  thousandSeparator?: boolean
+): string
+```
+
+The value is in thousands of NTD, shown in 兆, 億 and 萬 groups with the last group in thousands: `123456` (12,345 萬 and 6 thousand) shows `1 億 2345 萬 6`. The other rules match `formatYuanDisplay`, including `thousandSeparator`; add the "thousand NTD" label yourself.
+
+<field-group>
+<field name="value" type="number | null | undefined" :required="true">
+
+The amount to display, in thousands of NTD.
+
+</field>
+
+<field name="decimal" type="boolean | number">
+
+Decimal places, with the same rules as `formatNumberDisplay`, `true` by default.
+
+</field>
+
+<field name="thousandSeparator" type="boolean">
+
+Whether to add thousands separators inside each group, `false` by default.
+
+</field>
+</field-group>
 
 ## Examples
 
@@ -24789,6 +24795,18 @@ formatNumberDisplay(1234.5, false); // 1,235
 formatNumberDisplay(0.1 + 0.2, 2); // 0.30
 formatNumberDisplay(0); // 0
 formatNumberDisplay(null); // ''
+
+formatYuanDisplay(123456789); // 1 億 2345 萬 6789
+formatYuanDisplay(90000000); // 9000 萬
+formatYuanDisplay(100000001); // 1 億 1
+formatYuanDisplay(12345.67); // 1 萬 2345.67
+formatYuanDisplay(-123456789); // -1 億 2345 萬 6789
+formatYuanDisplay(123456789, true, true); // 1 億 2,345 萬 6,789
+
+formatKiloYuanDisplay(123456); // 1 億 2345 萬 6
+formatKiloYuanDisplay(120000); // 1 億 2000 萬
+formatKiloYuanDisplay(125); // 12 萬 5
+formatKiloYuanDisplay(123456789, true, true); // 1,234 億 5,678 萬 9
 ```
 
 

@@ -27,7 +27,7 @@ Precedence: prop written on the component (any value, even `false` or `null`) > 
 | Key             | Configurable props (built-in default)                                                                                                                                                                    |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `inputText`     | `size` (`lg`), `hideMaskToggle` (`false`), `revealIcon`, `concealIcon`                                                                                                                                   |
-| `inputNumber`   | `size`, `unit` (`false`; boolean only), `thousandSeparator` (`true`), `buttons` (`false`), `orientation` (`'horizontal'`)                                                                                |
+| `inputNumber`   | `size`, `unit` (follows `format` when unset; boolean only), `format` (`'comma'`; built-in strings only), `buttons` (`false`), `orientation` (`'horizontal'`)                                             |
 | `textarea`      | `size`, `autoresize`, `rows`, `maxrows`, `fixed`                                                                                                                                                         |
 | `file`          | `size`, `clear`, `clearIcon`, `downloadIcon`, `selectIcon`                                                                                                                                               |
 | `months`        | `size`                                                                                                                                                                                                   |
@@ -93,11 +93,27 @@ shuoUi: {
 }
 ```
 
-Message groups: `validation` (`required`, `invalidNumber`, `invalidFormat`, `minValue`), `checkbox`, `file`, `inputNumber` (`unit`, `increment`, `decrement`), `inputText`, `phone`, `months`, `selectMenu` (`searchPlaceholder`, `empty`), `infoTooltip`, `queryCard` (`title`, `collapse`, `expand`, `submit`), `table` (`empty`, `loading`, `selectAll`, `selectRow`, `selectionHeader`), `listCard` (`title`, `summary`), `datepicker`.
+### Plain Vue (Vite) projects
+
+The same options are split in two. Build-time options go in the Vite plugin, which also takes `ui` for the Nuxt UI Vite plugin (theme colors live in `ui.ui` instead of `app.config.ts`):
+
+```ts [vite.config.ts]
+shuoUi({ prefix: 'Shuo', theme: true, css: true, ui: { ui: { colors: { primary: 'blue' } } } });
+```
+
+Runtime options go in the Vue plugin, installed after Nuxt UI's:
+
+```ts [src/main.ts]
+app.use(ui).use(shuoUi, { locale: 'zh-TW', messages: {}, locales: {}, components: {}, toastPauseFix: true });
+```
+
+Without vue-router installed, `shuoUi()` sets Nuxt UI's `router: false` automatically. `NUXT_PUBLIC_*` environment overrides do not exist in plain Vue.
+
+Message groups: `validation` (`required`, `invalidNumber`, `invalidFormat`, `minValue`), `checkbox`, `file`, `inputNumber` (`unit`, `kiloUnit`, `increment`, `decrement`), `inputText`, `phone`, `months`, `selectMenu` (`searchPlaceholder`, `empty`), `infoTooltip`, `queryCard` (`title`, `collapse`, `expand`, `submit`), `table` (`empty`, `loading`, `selectAll`, `selectRow`, `selectionHeader`), `listCard` (`title`, `summary`), `datepicker`.
 
 ## Theming
 
-- Colors come from the project's Nuxt UI theme (`primary`, `neutral` and so on); the library adds no brand colors.
+- Colors come from the project's Nuxt UI theme (`primary`, `neutral` and so on: `app.config.ts` in Nuxt, `shuoUi({ ui: { ui } })` in plain Vue); the library adds no brand colors.
 - `theme: true` applies a built-in Nuxt UI theme (including the floating error message style inside the field border); `false` leaves styling to the project.
 - `css: true` loads the `--ui-form-*` CSS variables; with `false` the project defines them.
 - Per component, pass `ui` with slot classes (merged with tailwind-merge) or a `(defaults) => string` function to replace a slot entirely.

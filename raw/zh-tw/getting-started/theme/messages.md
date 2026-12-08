@@ -28,10 +28,17 @@ const locale = ref<keyof typeof locales>('zh-TW');
 </script>
 ```
 
+- 一般 Vue 專案寫法相同，`<NuxtPage />` 換成 `<RouterView />` 或自己的內容，並從 `vue` 匯入 `ref`。
 - 元件依 Nuxt UI 語系的 `code`（例如 `zh-TW`、`en`）選擇文案，切換時已顯示的元件立即更新。
 - 搭配 `@nuxtjs/i18n` 時，把目前語系對應的 Nuxt UI 語系傳給 `UApp` 即可，見 Nuxt UI 的 [I18n](https://ui.nuxt.com/docs/getting-started/integrations/i18n/nuxt)。
 - 驗證規則（`requiredText` 等）的錯誤訊息在驗證當下才產生，切換語系後重新驗證即為新語系。
 - 日期選擇器的日曆月份、星期名稱跟著語系切換；民國年或西元年仍由 `roc` 決定。
+
+<tip>
+
+下方 `nuxt.config.ts` 的 `shuoUi.locale`、`messages`、`locales`，在一般 Vue 專案寫在 `app.use(shuoUi, { ... })`，內容相同。
+
+</tip>
 
 ### 沒有設定語系時
 
@@ -222,7 +229,19 @@ export default defineNuxtConfig({
         true
       </code>
       
-       時顯示的文字）、<code>
+       或 <code>
+        format
+      </code>
+      
+       為元金額時顯示的文字）、<code>
+        kiloUnit
+      </code>
+      
+      （<code>
+        format
+      </code>
+      
+       為千元金額時的單位）、<code>
         increment
       </code>
       

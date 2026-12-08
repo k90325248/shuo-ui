@@ -158,7 +158,7 @@ Shuo UI
 
 <template v-slot:description="">
 
-尺寸、顯示格式、圖示等可在 `nuxt.config.ts` 統一設定，元件上明確傳入的值仍然優先。
+尺寸、顯示格式、圖示等可在 `nuxt.config.ts`（一般 Vue 專案為 `app.use`）統一設定，元件上明確傳入的值仍然優先。
 
 </template>
 </u-page-feature>

@@ -1,19 +1,19 @@
 ---
 title: "InputNumber"
-description: "數字輸入，離開輸入框後顯示千分位，可指定小數位數、單位與增減按鈕。"
+description: "數字輸入，離開輸入框後顯示千分位或金額單位，可指定小數位數、單位與增減按鈕。"
 canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-number"
 ---
 # InputNumber
 
-> 數字輸入，離開輸入框後顯示千分位，可指定小數位數、單位與增減按鈕。
+> 數字輸入，離開輸入框後顯示千分位或金額單位，可指定小數位數、單位與增減按鈕。
 
 `v-model: number | null`。
 
 ## 用法
 
-### 小數位數與千分位
+### 小數位數
 
-`decimal` 預設 `false`，只能輸入整數；正整數指定小數位數，`true` 不限位數。`thousand-separator` 預設 `true`，離開輸入框後顯示千分位；年份、代碼等不適合千分位的數字傳 `false`。
+`decimal` 預設 `false`，只能輸入整數；正整數指定小數位數，`true` 不限位數。
 
 <component-example name="input-number-decimal">
 
@@ -21,9 +21,184 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-
 
 </component-example>
 
-- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 捨入並補零，並顯示千分位。
+- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零，並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
 - 非數字字元與超過指定位數的小數無法輸入，貼上時也會還原；`decimal` 為 `false` 或 `0` 時不能輸入小數點。
-- 聚焦時改為不含千分位的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
+- `decimal` 只限制使用者的輸入與增減，不會改動父層傳入的值。綁定值的小數超過 `decimal` 時照實顯示、不捨入（例如 `decimal` 為 `false` 時 `1234.1` 顯示 `1,234.1`），方便察覺資料有誤；這些小數可以刪除或修改，但不能再增加位數。
+- 聚焦時改為不含格式的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
+
+### 顯示格式
+
+`format` 決定離開輸入框後的顯示方式，預設 `comma`。聚焦時一律改為不含格式的編輯文字，綁定值都是數字。
+
+<table>
+<thead>
+  <tr>
+    <th>
+      值
+    </th>
+    
+    <th>
+      顯示（以 <code>
+        123456789
+      </code>
+      
+       為例）
+    </th>
+    
+    <th>
+      預設單位
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+    </td>
+    
+    <td>
+      千分位：<code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      不格式化，適合年份、代碼：<code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      元金額，以兆、億、萬分段：<code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      元金額，每段內加千分位：<code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      千元金額，數值以千元計：<code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      千元金額，每段內加千分位：<code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      千元
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      函式
+    </td>
+    
+    <td>
+      <code>
+        (value: number, decimal: boolean | number) => string
+      </code>
+      
+      ，回傳自訂的顯示文字
+    </td>
+    
+    <td>
+      無
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<component-example name="input-number-format">
+
+
+
+</component-example>
+
+- 金額格式中沒有數字的單位省略，例如 `90000000` 以 `yuan` 顯示 `9000 萬`；千元金額 `123456`（12345 萬 6 千元）顯示 `1 億 2345 萬 6`。
+- 金額格式的小數接在最後一段，例如 `12345.67` 顯示 `1 萬 2345.67`；負數在最前面加 `-`。
+- 預設單位見下方[單位](#%E5%96%AE%E4%BD%8D)；傳入 `unit` 時以傳入的為準，`:unit="false"` 可關閉。
+- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
+
+```vue
+<ShuoInputNumber
+  v-model="amount"
+  :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`"
+/>
+```
+
+- `format` 可以在全站設定預設值，但只接受內建格式的字串；自訂函式請傳在元件上。
 
 ### 增減按鈕與步進
 
@@ -54,7 +229,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-
 
 ### 單位
 
-`unit` 為 `true` 時顯示「元」（英文為「NTD」，依語系切換），文字可由[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#%E5%8F%AF%E8%A6%86%E5%AF%AB%E7%9A%84%E9%A0%85%E7%9B%AE)調整；傳入字串時顯示該文字。單位長度不固定，右內距依單位實際寬度保留，數字不會與單位重疊。
+`unit` 傳入字串時顯示該文字，`false` 不顯示；`true` 顯示格式對應的單位：`format` 為 `kiloYuan`、`kiloYuanComma` 時為「千元」，其他為「元」（英文為「thousand NTD」與「NTD」，依語系切換），文字可由[多語系與文案](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#%E5%8F%AF%E8%A6%86%E5%AF%AB%E7%9A%84%E9%A0%85%E7%9B%AE)調整。未傳 `unit` 時依 `format` 決定：`yuan`、`yuanComma` 預設顯示「元」，`kiloYuan`、`kiloYuanComma` 預設顯示「千元」，其他不顯示。單位長度不固定，右內距依單位實際寬度保留，數字不會與單位重疊。
 
 <component-example name="input-number-unit">
 
@@ -62,7 +237,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-
 
 </component-example>
 
-`unit` 與 `thousand-separator` 也可以在全站設定預設值，見[可設定的項目](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)；全站的 `unit` 只接受 `true`／`false`。
+`unit` 與 `format` 也可以在全站設定預設值，見[可設定的項目](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)；全站的 `unit` 只接受 `true`／`false`。
 
 ### 外觀
 

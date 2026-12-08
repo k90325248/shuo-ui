@@ -17,6 +17,8 @@ export default defineAppConfig({
 });
 ```
 
+Plain Vue projects have no `app.config.ts`; put the same settings in the Vite plugin as `shuoUi({ ui: { ui: { colors: { ... } } } })`. See [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
+
 ### Preview themes on the docs site
 
 The palette button at the top right of the header switches the theme live. The whole site and every component example on the page follow it, just like the theme menu in the Nuxt UI docs:
@@ -156,7 +158,7 @@ export default defineAppConfig({
 
 <tip>
 
-To skip the built-in theme entirely, set `shuoUi: { theme: false }` and configure `ui.input`, `ui.formField` and the rest yourself.
+To skip the built-in theme entirely, set `shuoUi: { theme: false }` (`shuoUi({ theme: false })` in plain Vue projects) and configure `ui.input`, `ui.formField` and the rest yourself.
 
 </tip>
 

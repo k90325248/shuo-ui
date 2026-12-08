@@ -7,7 +7,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/en/getting-started/overview/
 
 > What Shuo UI is and where it fits.
 
-Shuo UI is a set of form components built on [Nuxt UI](https://ui.nuxt.com) and shipped as a Nuxt module. It lets several projects share the same form components and behavior without giving up anything Nuxt UI already offers.
+Shuo UI is a set of form components built on [Nuxt UI](https://ui.nuxt.com) and shipped as a Nuxt module; it also works in plain Vue projects built with Vite. It lets several projects share the same form components and behavior without giving up anything Nuxt UI already offers.
 
 ## Example
 

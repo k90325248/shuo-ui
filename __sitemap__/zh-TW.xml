@@ -181,52 +181,10 @@
         <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/getting-started/theme/theming" hreflang="en" />
     </url>
     <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-0-0</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-0-0" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-0-0" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-0-0" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-1-0</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-1-0" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-1-0" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-1-0" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-0</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-0" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-0" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-2-0" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-1</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-1" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-1" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-2-1" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-2</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-2" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-2-2" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-2-2" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-0</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-0" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-0" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-3-0" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-1</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-1" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-1" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-3-1" hreflang="en" />
-    </url>
-    <url>
-        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-2</loc>
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-2" hreflang="x-default" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v3-3-2" hreflang="zh-TW" />
-        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v3-3-2" hreflang="en" />
+        <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v4-0-0</loc>
+        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v4-0-0" hreflang="x-default" />
+        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/releases/versions/v4-0-0" hreflang="zh-TW" />
+        <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/releases/versions/v4-0-0" hreflang="en" />
     </url>
     <url>
         <loc>https://k90325248.github.io/shuo-ui/shuo-ui/zh-tw/utils/field/months</loc>
@@ -265,4 +223,4 @@
         <xhtml:link rel="alternate" href="https://k90325248.github.io/shuo-ui/shuo-ui/en/utils/settings/component-defaults" hreflang="en" />
     </url>
 </urlset>
-<!-- XML Sitemap generated by @nuxtjs/sitemap v8.6.2 at 2026-12-03T03:29:29.080Z -->
+<!-- XML Sitemap generated by @nuxtjs/sitemap v8.6.2 at 2026-12-08T08:05:59.712Z -->

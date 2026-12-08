@@ -1,19 +1,19 @@
 ---
 title: "InputNumber"
-description: "Number input that shows thousands separators on blur, with decimal places, units and step buttons."
+description: "Number input that shows thousands separators or amount units on blur, with decimal places, units and step buttons."
 canonical_url: "https://k90325248.github.io/shuo-ui/en/components/text/input-number"
 ---
 # InputNumber
 
-> Number input that shows thousands separators on blur, with decimal places, units and step buttons.
+> Number input that shows thousands separators or amount units on blur, with decimal places, units and step buttons.
 
 `v-model: number | null`.
 
 ## Usage
 
-### Decimal places and thousands separators
+### Decimal places
 
-`decimal` defaults to `false`, allowing only integers; a positive integer sets the number of decimal places, and `true` allows any number. `thousand-separator` defaults to `true`, showing thousands separators on blur; pass `false` for numbers such as years or codes that should not have them.
+`decimal` defaults to `false`, allowing only integers; a positive integer sets the number of decimal places, and `true` allows any number.
 
 <component-example name="input-number-decimal">
 
@@ -21,9 +21,184 @@ canonical_url: "https://k90325248.github.io/shuo-ui/en/components/text/input-num
 
 </component-example>
 
-- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is rounded and padded according to `decimal`, and thousands separators are shown.
+- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` and formatted by [`format`](#display-format).
 - Non-numeric characters and decimals beyond the set places cannot be typed, and pasted text is reverted too. When `decimal` is `false` or `0`, the decimal point cannot be typed.
-- On focus, the text switches to the editable form without separators. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
+- `decimal` only limits what the user types and steps; it never changes the value the parent passes in. When the bound value has more decimals than `decimal` allows, they are shown as they are, not rounded (with `decimal` set to `false`, `1234.1` shows as `1,234.1`), so bad data stays visible. Those decimals can be deleted or changed, but no more places can be added.
+- On focus, the text switches to the editable form without formatting. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
+
+### Display format
+
+`format` decides how the value is shown after blur, `comma` by default. On focus the text always switches to the editable form without formatting, and the bound value is always a number.
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Value
+    </th>
+    
+    <th>
+      Display (for <code>
+        123456789
+      </code>
+      
+      )
+    </th>
+    
+    <th>
+      Default unit
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        comma
+      </code>
+    </td>
+    
+    <td>
+      Thousands separators: <code>
+        123,456,789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        plain
+      </code>
+    </td>
+    
+    <td>
+      No formatting, for years or codes: <code>
+        123456789
+      </code>
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuan
+      </code>
+    </td>
+    
+    <td>
+      Amount in NTD, in Chinese 兆, 億 and 萬 groups: <code>
+        1 億 2345 萬 6789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        yuanComma
+      </code>
+    </td>
+    
+    <td>
+      Amount in NTD, with separators in each group: <code>
+        1 億 2,345 萬 6,789
+      </code>
+    </td>
+    
+    <td>
+      NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuan
+      </code>
+    </td>
+    
+    <td>
+      Amount in thousands of NTD: <code>
+        1234 億 5678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        kiloYuanComma
+      </code>
+    </td>
+    
+    <td>
+      Amount in thousands of NTD, with separators in each group: <code>
+        1,234 億 5,678 萬 9
+      </code>
+    </td>
+    
+    <td>
+      thousand NTD
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Function
+    </td>
+    
+    <td>
+      <code>
+        (value: number, decimal: boolean | number) => string
+      </code>
+      
+      , returning your own text
+    </td>
+    
+    <td>
+      None
+    </td>
+  </tr>
+</tbody>
+</table>
+
+<component-example name="input-number-format">
+
+
+
+</component-example>
+
+- Amount formats leave out empty units, so `90000000` with `yuan` shows `9000 萬`; the thousand amount `123456` (12,345 萬 and 6 thousand) shows `1 億 2345 萬 6`.
+- In amount formats, decimals go on the last group, for example `12345.67` shows `1 萬 2345.67`; negative numbers start with `-`.
+- For the default units see [Unit](#unit) below; a `unit` you pass wins, and `:unit="false"` turns it off.
+- A function receives the bound value and the decimal setting used for display (with `decimal` padding and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
+
+```vue
+<ShuoInputNumber
+  v-model="amount"
+  :format="(value, decimal) => `NT$ ${formatNumberDisplay(value, decimal)}`"
+/>
+```
+
+- `format` can have a site-wide default, but only as a built-in format string; pass functions on the component.
 
 ### Step buttons
 
@@ -54,7 +229,7 @@ In horizontal layout the decrement button takes the place of the left `icon` / `
 
 ### Unit
 
-When `unit` is `true`, "NTD" is shown ("元" in Traditional Chinese, switching with the locale). The text can be changed in [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#overridable-items); passing a string shows that text. Units vary in length, so the right padding follows the unit's actual width and the number never overlaps the unit.
+A string `unit` shows that text, and `false` shows none. `true` shows the unit that matches the format: "thousand NTD" when `format` is `kiloYuan` or `kiloYuanComma`, and "NTD" otherwise ("千元" and "元" in Traditional Chinese, switching with the locale); the text can be changed in [Locales and messages](https://k90325248.github.io/shuo-ui/getting-started/theme/messages#overridable-items). Without `unit`, `format` decides: `yuan` and `yuanComma` show "NTD", `kiloYuan` and `kiloYuanComma` show "thousand NTD" by default, and the other formats show no unit. Units vary in length, so the right padding follows the unit's actual width and the number never overlaps the unit.
 
 <component-example name="input-number-unit">
 
@@ -62,7 +237,7 @@ When `unit` is `true`, "NTD" is shown ("元" in Traditional Chinese, switching w
 
 </component-example>
 
-`unit` and `thousand-separator` can also have site-wide defaults; see [Configurable props](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props). The site-wide `unit` only accepts `true` / `false`.
+`unit` and `format` can also have site-wide defaults; see [Configurable props](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props). The site-wide `unit` only accepts `true` / `false`.
 
 ### Variants
 

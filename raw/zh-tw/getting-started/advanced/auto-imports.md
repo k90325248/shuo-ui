@@ -9,7 +9,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/getting-started/advanc
 
 ## 自動匯入
 
-元件與下列工具函式由模組自動匯入，無須 import；參數與範例見「工具函式」分頁：
+元件與下列工具函式由模組自動匯入，無須 import（一般 Vue 專案由 Vite 外掛 `shuoUi()` 提供，template 內也能直接使用）；參數與範例見「工具函式」分頁：
 
 <table>
 <thead>
@@ -78,10 +78,18 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/getting-started/advanc
       <code>
         formatNumberDisplay
       </code>
+      
+      、<code>
+        formatYuanDisplay
+      </code>
+      
+      、<code>
+        formatKiloYuanDisplay
+      </code>
     </td>
     
     <td>
-      千分位與小數位數，見<a href="https://k90325248.github.io/shuo-ui/utils/format/number">
+      千分位、小數位數與元／千元金額，見<a href="https://k90325248.github.io/shuo-ui/utils/format/number">
         數字
       </a>
     </td>
@@ -157,11 +165,20 @@ import type { ShuoComponentDefaults } from '#shuo-ui/types/component-defaults';
 
 元件 props 型別也可由 `#shuo-ui/types/components` 匯入（例如 `InputTextProps`、`SelectMenuProps`），原本從 `.vue` 匯入的寫法仍可使用。
 
+一般 Vue 專案沒有 `#shuo-ui` 別名，改從套件的 `runtime/types` 匯入，路徑結尾加上 `.js`：
+
+```ts
+import type { InputTextProps } from '@shuo/ui/runtime/types/components.js';
+import type { PageRequest } from '@shuo/ui/runtime/types/pagination.js';
+import type { ShuoComponentDefaults } from '@shuo/ui/runtime/types/component-defaults.js';
+```
+
 ## 與 Nuxt UI 搭配的注意事項
 
 - 專案 CSS 必須加入 `@import '@shuo/ui/css';`（放在 `@import 'tailwindcss'` 之後），否則 Tailwind 不會掃描元件庫內的 class，部分樣式會缺失。
 - 表單欄位建議外包 `UFormField` 並設定 `name`，元件會接入 `UFormField` 的 id、name、size、停用與錯誤狀態，並在 input、blur、change 時觸發驗證。尺寸的優先順序見[尺寸與 UFormField](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%B0%BA%E5%AF%B8%E8%88%87-uformfield)。
 - 圖示使用 Iconify（`i-lucide-*`）。元件庫用到的圖示，以及 `shuoUi.components` 設定的圖示，會由模組自動加入 `@nuxt/icon` 的 client bundle；只在頁面以 prop 傳入的其他圖示需自行加入 `icon.clientBundle.icons` 或維持執行期圖示 API。若專案停用執行期圖示 API（`icon.provider: 'none'`），請安裝 `@iconify-json/lucide` 讓圖示能在建置時打包。
+- 一般 Vue 專案安裝 `@iconify-json/lucide` 後，`shuoUi()` 會把元件庫用到的圖示加入 Nuxt UI 的 client bundle；`app.use(shuoUi, { components })` 設定的圖示與頁面傳入的其他圖示，請加在 `shuoUi({ ui: { icon: { clientBundle: { icons: [...] } } } })`，否則在執行時從 Iconify 載入。
 
 
 ## Sitemap

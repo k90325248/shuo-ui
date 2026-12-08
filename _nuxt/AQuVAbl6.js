@@ -1,0 +1,1 @@
+import{Ht as e,J as t,g as n}from"./DVRkMeDb.js";import{At as r,Ot as i,jt as a}from"#entry";var o=Symbol.for(`nuxt-ui.locale-context`),s=()=>{let s=t(o,void 0),c=n(()=>r(s?.value?.code??i()));return typeof window<`u`&&e(()=>c.value.code,a,{immediate:!0}),c},c=()=>{let e=s();return n(()=>e.value.messages)},l=(e,t,r=c())=>n(()=>e()??t(r.value));export{s as n,c as r,l as t};

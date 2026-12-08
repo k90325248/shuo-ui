@@ -1,11 +1,11 @@
 ---
 title: "Module options"
-description: "Configure the component library with shuoUi in nuxt.config.ts."
+description: "Configure the component library with shuoUi in nuxt.config.ts, or with the Vite and Vue plugins in plain Vue projects."
 canonical_url: "https://k90325248.github.io/shuo-ui/en/getting-started/theme/module-options"
 ---
 # Module options
 
-> Configure the component library with shuoUi in nuxt.config.ts.
+> Configure the component library with shuoUi in nuxt.config.ts, or with the Vite and Vue plugins in plain Vue projects.
 
 ## Usage
 
@@ -75,6 +75,50 @@ Global component defaults, grouped by component. See [Component defaults](https:
 <field default="true" name="toastPauseFix" type="boolean">
 
 Whether to fix stuck toasts. A reka-ui 2.11.0 bug: if the last toast is closed while the pointer is over it, the next toast shows no progress bar and never closes on its own. The fix only resumes the timer when nothing should pause it (the window is focused and neither the pointer nor focus is on the toasts), so normal pausing is unchanged. `false` turns it off; the option will be removed once fixed upstream.
+
+</field>
+</field-group>
+
+## Plain Vue projects
+
+Plain Vue (Vite) projects have no `nuxt.config.ts`, so the options are split in two: the ones needed at build time go in `shuoUi()` in `vite.config.ts`, and the rest go in `app.use(shuoUi, { ... })` in `main.ts`. The options mean the same as above.
+
+```ts [vite.config.ts]
+import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
+import shuoUi from '@shuo/ui/vite';
+
+export default defineConfig({
+  plugins: [
+    vue(),
+    shuoUi({
+      prefix: 'Shuo',
+      theme: true,
+      css: true,
+      // Passed to the Nuxt UI Vite plugin, such as theme colors
+      ui: { ui: { colors: { primary: 'blue' } } }
+    })
+  ]
+});
+```
+
+```ts [src/main.ts]
+createApp(App)
+  .use(ui)
+  .use(shuoUi, {
+    locale: 'zh-TW',
+    messages: {},
+    locales: {},
+    components: {},
+    toastPauseFix: true
+  })
+  .mount('#app');
+```
+
+<field-group>
+<field default="{}" name="ui" type="NuxtUIOptions">
+
+`shuoUi()` only: options for the Nuxt UI Vite plugin (`@nuxt/ui/vite`), such as `ui` (the theme, in place of `app.config.ts` in Nuxt projects), `colorMode` and `icon`. The built-in theme is used as defaults and these settings take precedence. Do not add Nuxt UI's `ui()` as well.
 
 </field>
 </field-group>

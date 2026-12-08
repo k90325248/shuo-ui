@@ -58,8 +58,8 @@ export default defineNuxtConfig({
 
       // inputNumber: number input
       inputNumber: {
-        unit: true, // The unit text comes from messages.inputNumber.unit
-        thousandSeparator: true
+        unit: true, // The unit text comes from messages.inputNumber (kiloUnit for kiloYuan)
+        format: 'comma' // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
       },
 
       // queryCard: query card
@@ -82,6 +82,12 @@ export default defineNuxtConfig({
   }
 });
 ```
+
+<tip>
+
+In plain Vue projects, put them in `app.use(shuoUi, { components: { ... } })` with the same content; see [Module options](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#plain-vue-projects).
+
+</tip>
 
 ## Configurable props
 
@@ -167,19 +173,19 @@ Only the props in the table below can be set site-wide. State props such as `dis
         unit
       </code>
       
+       (follows <code>
+        format
+      </code>
+      
+       when unset; only boolean site-wide), <code>
+        format
+      </code>
+      
        (<code>
-        false
+        comma
       </code>
       
-      ; only boolean site-wide), <code>
-        thousandSeparator
-      </code>
-      
-       (<code>
-        true
-      </code>
-      
-      ), <code>
+      ; built-in formats only site-wide), <code>
         buttons
       </code>
       
@@ -817,7 +823,7 @@ Only the props in the table below can be set site-wide. State props such as `dis
 </tbody>
 </table>
 
-Components or props outside this list cause a type error in `nuxt.config.ts`. Values that skip type checking (such as environment variables) are ignored at runtime with a console warning.
+Components or props outside this list cause a type error in `nuxt.config.ts` (or `app.use` in plain Vue projects). Values that skip type checking (such as environment variables) are ignored at runtime with a console warning.
 
 ## Rules
 
@@ -825,12 +831,13 @@ Components or props outside this list cause a type error in `nuxt.config.ts`. Va
 - **ui is merged per slot**: with a site-wide `radioGroup.ui.fieldset` and a page passing `:ui="{ item: '...' }"`, both apply. If the page also passes `fieldset`, the page value replaces the site-wide one (classes are not concatenated). The result is then merged with the component's built-in styles using tailwind-merge, as in [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop). The title bar parts of `queryCard.ui` and `listCard.ui` (`bar`, `icon`, `title`, `headerRight`) share the same built-in styles; to make both cards' titles match, set the same values on both.
 - **Other values are replaced as a whole**: arrays (such as `yearRange`) are not concatenated with the built-in value.
 - **clear also looks at required fields**: `selectMenu.clear`, `datepicker.clear` and `file.clear` do not apply to components inside a `required` `UFormField`, which hide the clear button by default; `clear` passed on the page still wins.
-- `inputNumber.unit` site-wide only decides whether a unit is shown by default and only accepts `true` / `false`; the unit text comes from `messages.inputNumber.unit`. A single field can still pass `unit="pcs"` or `:unit="false"`.
+- `inputNumber.unit` site-wide only decides whether a unit is shown by default and only accepts `true` / `false`; the unit text comes from `messages.inputNumber.unit` (`kiloUnit` for thousand amounts). When it is not set, `format` decides: amount formats show a unit by default, the others do not. A single field can still pass `unit="pcs"` or `:unit="false"`.
+- `inputNumber.format` site-wide only accepts the built-in formats `comma`, `plain`, `yuan`, `yuanComma`, `kiloYuan` and `kiloYuanComma`; pass a display function on the component.
 - After setting `labelKey` / `valueKey` site-wide to `{ Code, Name }`, if a page's items are still `{ label, value }`, pass `label-key="label" value-key="value"` on that component. Radio and checkbox groups still bind string values, so convert numeric codes from the back end to strings first. In development mode, when items are missing a field, the console warning says whether the field name was passed explicitly or came from the site-wide setting (for example `(source: valueKey from the site-wide setting components.selectMenu.valueKey)`).
 
 <warning>
 
-The settings reach the browser through `runtimeConfig.public`, so they must be JSON-serializable: **no functions** (for example, the `(defaults) => string` form of `ui` only works on a single component), and no secrets. They can be overridden at runtime with `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` environment variables, as with any Nuxt runtimeConfig.
+The settings reach the browser through `runtimeConfig.public`, so they must be JSON-serializable: **no functions** (for example, the `(defaults) => string` form of `ui` only works on a single component), and no secrets. They can be overridden at runtime with `NUXT_PUBLIC_SHUO_UI_COMPONENTS_*` environment variables, as with any Nuxt runtimeConfig; plain Vue projects have no such override.
 
 </warning>
 

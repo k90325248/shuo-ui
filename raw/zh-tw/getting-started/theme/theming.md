@@ -17,6 +17,8 @@ export default defineAppConfig({
 });
 ```
 
+一般 Vue 專案沒有 `app.config.ts`，同樣的設定寫在 Vite 外掛的 `shuoUi({ ui: { ui: { colors: { ... } } } })`，見[模組選項](https://k90325248.github.io/shuo-ui/getting-started/theme/module-options#%E4%B8%80%E8%88%AC-vue-%E5%B0%88%E6%A1%88)。
+
 ### 在文件網站預覽主題
 
 標題列右上角的調色盤按鈕可以即時切換主題，整個網站與頁面上的元件範例都會跟著變，用法同 Nuxt UI 官方文件的主題選單：
@@ -156,7 +158,7 @@ export default defineAppConfig({
 
 <tip>
 
-完全不要內建主題：設定 `shuoUi: { theme: false }`，再自行設定 `ui.input`、`ui.formField` 等。
+完全不要內建主題：設定 `shuoUi: { theme: false }`（一般 Vue 專案為 `shuoUi({ theme: false })`），再自行設定 `ui.input`、`ui.formField` 等。
 
 </tip>
 

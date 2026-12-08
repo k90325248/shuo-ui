@@ -7,7 +7,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/getting-started/overvi
 
 > Shuo UI 是什麼、適合用在哪裡。
 
-Shuo UI 是一組基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件，以 Nuxt Module 提供。目標是讓多個專案共用同一套表單元件與行為，同時不失去 Nuxt UI 本身的功能。
+Shuo UI 是一組基於 [Nuxt UI](https://ui.nuxt.com) 的表單元件，以 Nuxt Module 提供，也能用在以 Vite 建置的一般 Vue 專案。目標是讓多個專案共用同一套表單元件與行為，同時不失去 Nuxt UI 本身的功能。
 
 ## 範例
 

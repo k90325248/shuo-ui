@@ -28,10 +28,17 @@ const locale = ref<keyof typeof locales>('zh-TW');
 </script>
 ```
 
+- Plain Vue projects work the same way: replace `<NuxtPage />` with `<RouterView />` or your own content, and import `ref` from `vue`.
 - Components pick texts by the `code` of the Nuxt UI locale (such as `zh-TW` or `en`), and components already on screen update immediately when it changes.
 - With `@nuxtjs/i18n`, pass the Nuxt UI locale that matches the current locale to `UApp`; see Nuxt UI's [I18n](https://ui.nuxt.com/docs/getting-started/integrations/i18n/nuxt).
 - Error messages of validation rules (`requiredText` and others) are produced at validation time, so validating again after switching gives the new locale.
 - The month and weekday names of the date picker calendar follow the locale; the ROC or Gregorian year is still decided by `roc`.
+
+<tip>
+
+In plain Vue projects, the `shuoUi.locale`, `messages` and `locales` settings below in `nuxt.config.ts` go in `app.use(shuoUi, { ... })` with the same content.
+
+</tip>
 
 ### When no locale is set
 
@@ -222,7 +229,19 @@ An added locale does not change the language of the date picker calendar; month 
         true
       </code>
       
-      ), <code>
+       or <code>
+        format
+      </code>
+      
+       is an NTD amount), <code>
+        kiloUnit
+      </code>
+      
+       (the unit when <code>
+        format
+      </code>
+      
+       is a thousand-NTD amount), <code>
         increment
       </code>
       
