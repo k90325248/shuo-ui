@@ -59,7 +59,8 @@ export default defineNuxtConfig({
       // inputNumber: number input
       inputNumber: {
         unit: true, // The unit text comes from messages.inputNumber (kiloUnit for kiloYuan)
-        format: 'comma' // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
+        format: 'comma', // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
+        trailingZeros: false // No zero padding by decimal after blur
       },
 
       // queryCard: query card
@@ -186,6 +187,14 @@ Only the props in the table below can be set site-wide. State props such as `dis
       </code>
       
       ; built-in formats only site-wide), <code>
+        trailingZeros
+      </code>
+      
+       (<code>
+        true
+      </code>
+      
+      ), <code>
         buttons
       </code>
       

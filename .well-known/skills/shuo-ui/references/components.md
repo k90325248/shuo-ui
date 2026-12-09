@@ -46,6 +46,7 @@ Values of the wrong type are cleared too, usually with a `console.warn` like `[S
 ### ShuoInputNumber — `v-model: number | null`
 
 - `decimal`: `false` (default, integers only), a positive integer (fixed places), or `true` (any).
+- `trailingZeros` (default `true`): on blur, pad decimals to `decimal` places (`1.5` → `1.50` with `decimal` 2). `:trailing-zeros="false"` shows the value as it is (`1.5`, `1`, `1 億 1.5`) while `decimal` still limits typing; can be set site-wide.
 - `decimal` only limits typing and stepping: a bound value with more decimals is shown as it is (not rounded) and never rewritten on blur.
 - `format` (default `'comma'`): display after blur. `'comma'` → `123,456,789`; `'plain'` for years or codes; `'yuan'` (NTD) → `1 億 2345 萬 6789`; `'kiloYuan'` (value in thousands of NTD) → `123456` shows `1 億 2345 萬 6`; `'yuanComma'` / `'kiloYuanComma'` add separators inside each group (`1 億 2,345 萬 6,789`); or a function `(value, decimal) => string`. Focus always shows plain text. Site-wide `components.inputNumber.format` accepts the built-in strings only. (`thousand-separator` was removed in 4.0; use `format="plain"` instead of `:thousand-separator="false"`.)
 - `unit`: a string (`unit="pcs"`), `false` (none), or `true` (the format's unit: "千元" / "thousand NTD" for `kiloYuan*`, otherwise "元" / "NTD"). When unset, `yuan*` shows "元" and `kiloYuan*` shows "千元" by default; other formats show none.

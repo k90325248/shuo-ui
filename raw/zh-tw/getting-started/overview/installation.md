@@ -82,15 +82,15 @@ Shuo UI 可用在 Nuxt 專案，也可用在以 Vite 建置的一般 Vue 專案�
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v4.0.1
+pnpm add github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v4.0.1
+npm install github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v4.0.1
+yarn add github:k90325248/shuo-ui#v4.1.0
 ```
 
 </code-group>

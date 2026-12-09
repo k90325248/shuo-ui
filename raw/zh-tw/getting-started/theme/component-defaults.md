@@ -59,7 +59,8 @@ export default defineNuxtConfig({
       // inputNumber 數字輸入
       inputNumber: {
         unit: true, // 單位文字來自 messages.inputNumber（預設「元」，千元金額為「千元」）
-        format: 'comma' // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
+        format: 'comma', // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
+        trailingZeros: false // 離開後不依 decimal 補零
       },
 
       // queryCard 查詢條件卡片
@@ -186,6 +187,14 @@ export default defineNuxtConfig({
       </code>
       
       ，全站只接受內建格式）、<code>
+        trailingZeros
+      </code>
+      
+      （<code>
+        true
+      </code>
+      
+      ）、<code>
         buttons
       </code>
       

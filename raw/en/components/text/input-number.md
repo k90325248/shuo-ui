@@ -21,9 +21,15 @@ canonical_url: "https://k90325248.github.io/shuo-ui/en/components/text/input-num
 
 </component-example>
 
-- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` and formatted by [`format`](#display-format).
+- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` (not with `:trailing-zeros="false"`) and formatted by [`format`](#display-format).
 - Non-numeric characters and decimals beyond the set places cannot be typed, and pasted text is reverted too. When `decimal` is `false` or `0`, the decimal point cannot be typed.
 - `decimal` only limits what the user types and steps; it never changes the value the parent passes in. When the bound value has more decimals than `decimal` allows, they are shown as they are, not rounded (with `decimal` set to `false`, `1234.1` shows as `1,234.1`), so bad data stays visible. Those decimals can be deleted or changed, but no more places can be added.
+- To skip the padding, pass `:trailing-zeros="false"`: `decimal` still limits the places that can be typed, and on blur the value is shown as it is. With `decimal` set to `2`, `1.5` shows `1.5` and `1` shows `1`; amount formats work the same way (`1 億 1.5`). It can have a site-wide default.
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+```
+
 - On focus, the text switches to the editable form without formatting. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
 
 ### Display format
@@ -189,7 +195,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/en/components/text/input-num
 - Amount formats leave out empty units, so `90000000` with `yuan` shows `9000 萬`; the thousand amount `123456` (12,345 萬 and 6 thousand) shows `1 億 2345 萬 6`.
 - In amount formats, decimals go on the last group, for example `12345.67` shows `1 萬 2345.67`; negative numbers start with `-`.
 - For the default units see [Unit](#unit) below; a `unit` you pass wins, and `:unit="false"` turns it off.
-- A function receives the bound value and the decimal setting used for display (with `decimal` padding and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
+- A function receives the bound value and the decimal setting used for display (with `decimal` padding, `trailingZeros` and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
 
 ```vue
 <ShuoInputNumber

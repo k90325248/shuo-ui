@@ -21,9 +21,15 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-
 
 </component-example>
 
-- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零，並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
+- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零（`:trailing-zeros="false"` 時不補），並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
 - 非數字字元與超過指定位數的小數無法輸入，貼上時也會還原；`decimal` 為 `false` 或 `0` 時不能輸入小數點。
 - `decimal` 只限制使用者的輸入與增減，不會改動父層傳入的值。綁定值的小數超過 `decimal` 時照實顯示、不捨入（例如 `decimal` 為 `false` 時 `1234.1` 顯示 `1,234.1`），方便察覺資料有誤；這些小數可以刪除或修改，但不能再增加位數。
+- 不想補零時傳 `:trailing-zeros="false"`：`decimal` 仍限制可輸入的位數，離開後照實顯示，`decimal` 為 `2` 時 `1.5` 顯示 `1.5`、`1` 顯示 `1`，金額格式同樣適用（`1 億 1.5`）。可以在全站設定預設值。
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+```
+
 - 聚焦時改為不含格式的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
 
 ### 顯示格式
@@ -189,7 +195,7 @@ canonical_url: "https://k90325248.github.io/shuo-ui/zh-tw/components/text/input-
 - 金額格式中沒有數字的單位省略，例如 `90000000` 以 `yuan` 顯示 `9000 萬`；千元金額 `123456`（12345 萬 6 千元）顯示 `1 億 2345 萬 6`。
 - 金額格式的小數接在最後一段，例如 `12345.67` 顯示 `1 萬 2345.67`；負數在最前面加 `-`。
 - 預設單位見下方[單位](#%E5%96%AE%E4%BD%8D)；傳入 `unit` 時以傳入的為準，`:unit="false"` 可關閉。
-- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
+- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零、`trailingZeros` 與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
 
 ```vue
 <ShuoInputNumber

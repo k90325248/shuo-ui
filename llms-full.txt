@@ -6589,9 +6589,15 @@ const columns: TableColumn<Row>[] = [
 
 </component-example>
 
-- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零，並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
+- 輸入中保留正負號、小數點與尾端零，尚未完成的輸入（例如只有 `-`）綁定為 `null`；離開輸入框時依 `decimal` 補零（`:trailing-zeros="false"` 時不補），並依 [`format`](#%E9%A1%AF%E7%A4%BA%E6%A0%BC%E5%BC%8F) 格式化。
 - 非數字字元與超過指定位數的小數無法輸入，貼上時也會還原；`decimal` 為 `false` 或 `0` 時不能輸入小數點。
 - `decimal` 只限制使用者的輸入與增減，不會改動父層傳入的值。綁定值的小數超過 `decimal` 時照實顯示、不捨入（例如 `decimal` 為 `false` 時 `1234.1` 顯示 `1,234.1`），方便察覺資料有誤；這些小數可以刪除或修改，但不能再增加位數。
+- 不想補零時傳 `:trailing-zeros="false"`：`decimal` 仍限制可輸入的位數，離開後照實顯示，`decimal` 為 `2` 時 `1.5` 顯示 `1.5`、`1` 顯示 `1`，金額格式同樣適用（`1 億 1.5`）。可以在全站設定預設值。
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+```
+
 - 聚焦時改為不含格式的編輯文字。`decimal` 為 `false` 或 `0` 時 `inputmode` 為 `numeric`，否則為 `decimal`，手機會顯示對應的數字鍵盤。
 
 ### 顯示格式
@@ -6757,7 +6763,7 @@ const columns: TableColumn<Row>[] = [
 - 金額格式中沒有數字的單位省略，例如 `90000000` 以 `yuan` 顯示 `9000 萬`；千元金額 `123456`（12345 萬 6 千元）顯示 `1 億 2345 萬 6`。
 - 金額格式的小數接在最後一段，例如 `12345.67` 顯示 `1 萬 2345.67`；負數在最前面加 `-`。
 - 預設單位見下方[單位](#%E5%96%AE%E4%BD%8D)；傳入 `unit` 時以傳入的為準，`:unit="false"` 可關閉。
-- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
+- 自訂函式收到綁定值與顯示用的小數設定（已套用 `decimal` 補零、`trailingZeros` 與超出位數照實顯示的規則），空值不會呼叫。可搭配[數字格式工具](https://k90325248.github.io/shuo-ui/utils/format/number)組合，例如加上幣別：
 
 ```vue
 <ShuoInputNumber
@@ -8472,15 +8478,15 @@ Shuo UI 可用在 Nuxt 專案，也可用在以 Vite 建置的一般 Vue 專案�
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v4.0.1
+pnpm add github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v4.0.1
+npm install github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v4.0.1
+yarn add github:k90325248/shuo-ui#v4.1.0
 ```
 
 </code-group>
@@ -9197,7 +9203,8 @@ export default defineNuxtConfig({
       // inputNumber 數字輸入
       inputNumber: {
         unit: true, // 單位文字來自 messages.inputNumber（預設「元」，千元金額為「千元」）
-        format: 'comma' // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
+        format: 'comma', // 只接受內建格式：comma、plain、yuan、yuanComma、kiloYuan、kiloYuanComma
+        trailingZeros: false // 離開後不依 decimal 補零
       },
 
       // queryCard 查詢條件卡片
@@ -9324,6 +9331,14 @@ export default defineNuxtConfig({
       </code>
       
       ，全站只接受內建格式）、<code>
+        trailingZeros
+      </code>
+      
+      （<code>
+        true
+      </code>
+      
+      ）、<code>
         buttons
       </code>
       
@@ -11707,6 +11722,111 @@ Nuxt 專案在 `nuxt.config.ts` 啟用模組；一般 Vue 專案在 `vite.config
 ---
 
 - [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v4.0.1)
+
+
+# v4.1.0
+
+> 發佈於 2026年12月9日
+
+數字輸入可以關閉小數尾端補零。這一版只新增功能，從 4.0.1 升級不需要修改程式碼。
+
+## ✨ Highlights
+
+### 0️⃣ 數字輸入：不補尾端零
+
+`ShuoInputNumber` 新增 `trailingZeros`，預設 `true`，行為與先前相同：`decimal` 指定位數時，離開輸入框依位數補零。設為 `false` 時照實顯示，`decimal` 仍限制可輸入的位數：[InputNumber 的小數位數](https://k90325248.github.io/shuo-ui/components/text/input-number#%E5%B0%8F%E6%95%B8%E4%BD%8D%E6%95%B8)
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" />
+<!-- 1.5 顯示 1.50 -->
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+<!-- 1.5 顯示 1.5、1 顯示 1 -->
+```
+
+- 內建的 6 種顯示格式都適用，例如 `yuan` 顯示 `1 億 1.5`；自訂 `format` 函式收到的 `decimal` 也跟著改。
+- 可用全站預設值 `components.inputNumber.trailingZeros` 設定。
+
+## 📖 文件網站
+
+- InputNumber 頁的[小數位數](https://k90325248.github.io/shuo-ui/components/text/input-number#%E5%B0%8F%E6%95%B8%E4%BD%8D%E6%95%B8)補上 `trailing-zeros` 的說明，範例可切換。
+- [全站元件預設值](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)的 `inputNumber` 加入 `trailingZeros`。
+
+## 📦 安裝
+
+```bash
+pnpm add github:k90325248/shuo-ui#v4.1.0
+pnpm add @iconify-json/lucide # 建議，圖示會直接打包
+```
+
+Nuxt 專案在 `nuxt.config.ts` 啟用模組；一般 Vue 專案在 `vite.config.ts` 加入 `shuoUi()`、在 `main.ts` 安裝 Vue 外掛。兩者都要在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
+
+## 📋 需求
+
+<table>
+<thead>
+  <tr>
+    <th>
+      套件
+    </th>
+    
+    <th>
+      版本
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+      （Nuxt 專案）
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue、Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      、<code>
+        >=7.0.0
+      </code>
+      
+      （一般 Vue 專案）
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v4.1.0)
 
 
 # Months
@@ -19107,9 +19227,15 @@ The outer `class` is merged with `ui.root` and can override the width.
 
 </component-example>
 
-- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` and formatted by [`format`](#display-format).
+- While typing, the sign, decimal point and trailing zeros are kept; incomplete input (such as just `-`) binds `null`. On blur, the value is padded with zeros according to `decimal` (not with `:trailing-zeros="false"`) and formatted by [`format`](#display-format).
 - Non-numeric characters and decimals beyond the set places cannot be typed, and pasted text is reverted too. When `decimal` is `false` or `0`, the decimal point cannot be typed.
 - `decimal` only limits what the user types and steps; it never changes the value the parent passes in. When the bound value has more decimals than `decimal` allows, they are shown as they are, not rounded (with `decimal` set to `false`, `1234.1` shows as `1,234.1`), so bad data stays visible. Those decimals can be deleted or changed, but no more places can be added.
+- To skip the padding, pass `:trailing-zeros="false"`: `decimal` still limits the places that can be typed, and on blur the value is shown as it is. With `decimal` set to `2`, `1.5` shows `1.5` and `1` shows `1`; amount formats work the same way (`1 億 1.5`). It can have a site-wide default.
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+```
+
 - On focus, the text switches to the editable form without formatting. `inputmode` is `numeric` when `decimal` is `false` or `0`, and `decimal` otherwise, so phones show the matching number keyboard.
 
 ### Display format
@@ -19275,7 +19401,7 @@ The outer `class` is merged with `ui.root` and can override the width.
 - Amount formats leave out empty units, so `90000000` with `yuan` shows `9000 萬`; the thousand amount `123456` (12,345 萬 and 6 thousand) shows `1 億 2345 萬 6`.
 - In amount formats, decimals go on the last group, for example `12345.67` shows `1 萬 2345.67`; negative numbers start with `-`.
 - For the default units see [Unit](#unit) below; a `unit` you pass wins, and `:unit="false"` turns it off.
-- A function receives the bound value and the decimal setting used for display (with `decimal` padding and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
+- A function receives the bound value and the decimal setting used for display (with `decimal` padding, `trailingZeros` and the rule that extra decimals are shown as they are already applied); it is not called for empty values. Combine it with the [number format helpers](https://k90325248.github.io/shuo-ui/utils/format/number), for example to add a currency:
 
 ```vue
 <ShuoInputNumber
@@ -21002,15 +21128,15 @@ Pin a version with a tag, and change it to the new tag when upgrading. See [GitH
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v4.0.1
+pnpm add github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v4.0.1
+npm install github:k90325248/shuo-ui#v4.1.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v4.0.1
+yarn add github:k90325248/shuo-ui#v4.1.0
 ```
 
 </code-group>
@@ -21729,7 +21855,8 @@ export default defineNuxtConfig({
       // inputNumber: number input
       inputNumber: {
         unit: true, // The unit text comes from messages.inputNumber (kiloUnit for kiloYuan)
-        format: 'comma' // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
+        format: 'comma', // Built-in formats only: comma, plain, yuan, yuanComma, kiloYuan, kiloYuanComma
+        trailingZeros: false // No zero padding by decimal after blur
       },
 
       // queryCard: query card
@@ -21856,6 +21983,14 @@ Only the props in the table below can be set site-wide. State props such as `dis
       </code>
       
       ; built-in formats only site-wide), <code>
+        trailingZeros
+      </code>
+      
+       (<code>
+        true
+      </code>
+      
+      ), <code>
         buttons
       </code>
       
@@ -24221,6 +24356,111 @@ In Nuxt projects, enable the module in `nuxt.config.ts`; in plain Vue projects, 
 ---
 
 - [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v4.0.1)
+
+
+# v4.1.0
+
+> Released on December 9, 2026
+
+The number input can turn off zero padding of decimals. This release only adds features; upgrading from 4.0.1 needs no code changes.
+
+## ✨ Highlights
+
+### 0️⃣ Number input: no trailing zeros
+
+`ShuoInputNumber` adds `trailingZeros`. It defaults to `true`, which keeps the current behavior: with `decimal` set to a number of places, decimals are padded with zeros on blur. Set to `false`, the value is shown as it is, while `decimal` still limits the places that can be typed: [Decimal places in InputNumber](https://k90325248.github.io/shuo-ui/components/text/input-number#decimal-places)
+
+```vue
+<ShuoInputNumber v-model="rate" :decimal="2" />
+<!-- 1.5 shows 1.50 -->
+<ShuoInputNumber v-model="rate" :decimal="2" :trailing-zeros="false" />
+<!-- 1.5 shows 1.5, 1 shows 1 -->
+```
+
+- It works with all six built-in display formats, for example `yuan` shows `1 億 1.5`; a custom `format` function gets the matching `decimal` setting too.
+- It can be set site-wide with `components.inputNumber.trailingZeros`.
+
+## 📖 Docs site
+
+- The InputNumber page's [Decimal places](https://k90325248.github.io/shuo-ui/components/text/input-number#decimal-places) section covers `trailing-zeros`, and its example can switch it.
+- `trailingZeros` is added to `inputNumber` in [Component defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props).
+
+## 📦 Installation
+
+```bash
+pnpm add github:k90325248/shuo-ui#v4.1.0
+pnpm add @iconify-json/lucide # recommended, icons are bundled
+```
+
+In Nuxt projects, enable the module in `nuxt.config.ts`; in plain Vue projects, add `shuoUi()` to `vite.config.ts` and install the Vue plugin in `main.ts`. Both need `@import '@shuo/ui/css';` in your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
+
+## 📋 Requirements
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Package
+    </th>
+    
+    <th>
+      Version
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+       (Nuxt projects)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue, Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      , <code>
+        >=7.0.0
+      </code>
+      
+       (plain Vue projects)
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v4.1.0)
 
 
 # Months
