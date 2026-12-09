@@ -6,9 +6,9 @@ export declare const getDecimalPlaces: (decimal: DecimalOption) => number | unde
 export declare const toNumberText: (value: number | null | undefined) => string;
 /**
  * 輸入框顯示用的小數設定：小數不足時沿用 decimal 補零；實際小數位數超過 decimal 時改為保留原小數，
- * 顯示真實數值而不捨入，讓超出精度的綁定值仍看得出來。
+ * 顯示真實數值而不捨入，讓超出精度的綁定值仍看得出來。trailingZeros 為 false 時不補零，一律照實顯示。
  */
-export declare const resolveInputDisplayDecimal: (value: number | null | undefined, decimal: DecimalOption) => DecimalOption;
+export declare const resolveInputDisplayDecimal: (value: number | null | undefined, decimal: DecimalOption, trailingZeros?: boolean) => DecimalOption;
 /** 共用數字顯示格式：預設保留原小數與千分位，指定精度時補零；空值顯示空字串。 */
 export declare const formatNumberDisplay: (value: number | null | undefined, decimal?: DecimalOption, thousandSeparator?: boolean) => string;
 /**

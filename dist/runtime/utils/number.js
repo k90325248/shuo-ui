@@ -16,9 +16,9 @@ export const toNumberText = (value) => {
   if (point >= digits.length) return `${sign}${digits}${"0".repeat(point - digits.length)}`;
   return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
 };
-export const resolveInputDisplayDecimal = (value, decimal) => {
+export const resolveInputDisplayDecimal = (value, decimal, trailingZeros = true) => {
   const places = getDecimalPlaces(decimal);
-  if (places === void 0) return true;
+  if (places === void 0 || !trailingZeros) return true;
   const fraction = toNumberText(value).split(".")[1] ?? "";
   return fraction.length > places ? true : places;
 };

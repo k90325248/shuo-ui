@@ -11,6 +11,7 @@ export declare const BUILT_IN_DEFAULTS: {
         size: "lg";
         unit: undefined;
         format: "comma";
+        trailingZeros: true;
         buttons: false;
         orientation: "horizontal";
     };

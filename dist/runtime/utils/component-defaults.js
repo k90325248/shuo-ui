@@ -3,7 +3,14 @@ import { DEFAULT_DATE_SEPARATOR } from "./date.js";
 import { NUMBER_DISPLAY_FORMATS } from "./number.js";
 export const BUILT_IN_DEFAULTS = {
   inputText: { size: "lg", hideMaskToggle: false, revealIcon: "i-lucide-eye", concealIcon: "i-lucide-eye-off" },
-  inputNumber: { size: "lg", unit: void 0, format: "comma", buttons: false, orientation: "horizontal" },
+  inputNumber: {
+    size: "lg",
+    unit: void 0,
+    format: "comma",
+    trailingZeros: true,
+    buttons: false,
+    orientation: "horizontal"
+  },
   textarea: { size: "lg", autoresize: void 0, rows: void 0, maxrows: void 0, fixed: void 0 },
   file: {
     size: "lg",

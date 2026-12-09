@@ -1,6 +1,6 @@
 export const COMPONENT_DEFAULT_KEYS = {
   inputText: ["size", "hideMaskToggle", "revealIcon", "concealIcon"],
-  inputNumber: ["size", "unit", "format", "buttons", "orientation"],
+  inputNumber: ["size", "unit", "format", "trailingZeros", "buttons", "orientation"],
   textarea: ["size", "autoresize", "rows", "maxrows", "fixed"],
   file: ["size", "clear", "clearIcon", "downloadIcon", "selectIcon"],
   months: ["size"],

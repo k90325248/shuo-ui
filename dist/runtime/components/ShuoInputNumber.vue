@@ -188,6 +188,7 @@ const props = defineProps({
   unit: { type: [Boolean, String], required: false, default: BUILT_IN_DEFAULTS.inputNumber.unit },
   format: { type: [String, Function], required: false, default: BUILT_IN_DEFAULTS.inputNumber.format },
   decimal: { type: [Boolean, Number], required: false, default: false },
+  trailingZeros: { type: Boolean, required: false, default: BUILT_IN_DEFAULTS.inputNumber.trailingZeros },
   step: { type: Number, required: false, default: void 0 },
   min: { type: Number, required: false, default: void 0 },
   max: { type: Number, required: false, default: void 0 },
@@ -202,7 +203,7 @@ const resolved = useShuoComponentProps("inputNumber", props);
 const controlSize = useControlSize("inputNumber", props);
 const instance = getCurrentInstance();
 const formOptions = inject(formOptionsInjectionKey, void 0);
-const formatDisplay = (value) => formatNumberAs(value, resolved.format, resolveInputDisplayDecimal(value, props.decimal));
+const formatDisplay = (value) => formatNumberAs(value, resolved.format, resolveInputDisplayDecimal(value, props.decimal, resolved.trailingZeros));
 const focused = ref(false);
 const inputValue = ref(formatDisplay(modelValue.value));
 let pendingInput;
@@ -421,7 +422,7 @@ watch(
   },
   { immediate: true }
 );
-watch([modelValue, () => props.decimal, () => resolved.format], ([value], previous) => {
+watch([modelValue, () => props.decimal, () => resolved.format, () => resolved.trailingZeros], ([value], previous) => {
   if (!focused.value) {
     inputValue.value = formatDisplay(value);
   } else if (value !== parseNumber(inputValue.value) || props.decimal !== previous[1]) {

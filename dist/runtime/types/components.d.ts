@@ -109,6 +109,11 @@ interface InputNumberOwnProps {
     format?: NumberDisplayFormat | NumberDisplayFormatter;
     /** 是否允許小數或指定小數位數，預設 false；固定精度最多 100 位。 */
     decimal?: DecimalOption;
+    /**
+     * 離開輸入框後是否依 decimal 在小數尾端補零，預設 true（decimal 為 2 時 1.5 顯示 1.50）；
+     * false 時照實顯示（1.5 顯示 1.5、1 顯示 1），decimal 仍限制可輸入的位數。
+     */
+    trailingZeros?: boolean;
     /** 每次增減的量（按鈕、方向鍵），預設 1；小數位數超過 decimal 允許的位數時依 decimal 四捨五入並警告。 */
     step?: number;
     /** 按鈕與鍵盤增減的下限；只限制互動，手動輸入不會自動修正，表單驗證請寫在 schema。 */
