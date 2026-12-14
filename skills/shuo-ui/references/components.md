@@ -39,9 +39,19 @@ Values of the wrong type are cleared too, usually with a `console.warn` like `[S
 
 ### ShuoInputText — `v-model: string`
 
-- `mask`: `true` masks everything; a positive integer masks that many trailing characters (`12345678` with `:mask="4"` → `1234••••`). `v-model` keeps the original text. An eye button toggles; `hide-mask-toggle` hides it. `type` is controlled by `mask` and cannot be passed.
+- `mask`: `true` masks everything (native password); a positive integer masks that many trailing characters (`12345678` with `:mask="4"` → `1234••••`); built-in types `idNumber` (last 5 masked, `A1234*****`), `mobile` (`0912***678`), `email` (`ab****@mail.com`), `name` (last 2 masked for 3+ characters, else last 1: `王○○`, `王○`), `account` (last 4 visible); a rule `{ keepStart, keepEnd }` keeping both ends (`{}` masks all with the overlay) or `{ maskStart, maskEnd }` masking both ends (`{ maskStart: 3 }` masks the first 3; the two forms cannot be mixed); or a function `(char, index, chars) => boolean`. Masking never changes the text length. `v-model` keeps the original text. An eye button toggles; `hide-mask-toggle` hides it. `type` is controlled by `mask` and cannot be passed.
+- `mask-char`: mask character, `•` by default (`○` for `name`), single character only; not used when `mask` is `true`. `ui.mask` / `ui.maskChar` style the overlay and each mask character. `maskChar` and `ui` can be set site-wide.
+- `mask-presets` (usually site-wide `components.inputText.maskPresets`): override built-in types, `{ idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, name: { char: '*' } }`. `mask` is a positive integer (mask the last N), `{ keepStart, keepEnd }` or `{ maskStart, maskEnd }`, no functions; `char` is a single character; merged per type, the component wins. Char precedence: `mask-char` prop > preset `char` > site-wide `maskChar` > `○` for `name` > `•`.
+- Invalid mask settings never throw: an invalid `mask-char` falls back to `•`, invalid `maskPresets` entries (unknown type, `mask` of 0 or below, mixed rule fields, multi-character `char`) are skipped, and a throwing `mask` function masks everything; each logs a `console.warn`. Changing `mask` or the active preset override resets the field to masked; a new rule object or arrow function with the same content does not.
+- Types: `import type { TextMask, TextMaskPreset, TextMaskRule, TextMaskPredicate, TextMaskPresetOverrides, InputTextUi } from '#shuo-ui/components/ShuoInputText.vue'` (or `#shuo-ui/utils/text-mask` for the mask types).
 - `reveal-icon`, `conceal-icon` change the toggle icons.
 - Slots `leading`, `default`, `trailing` (trailing precedence: loading icon > mask toggle > slot). Expose `inputRef`.
+
+```vue
+<ShuoInputText v-model="form.idNumber" mask="idNumber" />
+<ShuoInputText v-model="form.code" :mask="{ maskStart: 3 }" />
+<ShuoInputText v-model="form.card" :mask="{ keepStart: 4, keepEnd: 4 }" mask-char="*" />
+```
 
 ### ShuoInputNumber — `v-model: number | null`
 

@@ -2,7 +2,7 @@ import type { CheckboxGroupProps, CheckboxProps, DatepickerProps, FileProps, Inf
 import type { NumberDisplayFormat } from '../utils/number.js';
 /** 可設定全站預設值的 prop 白名單；型別與執行時過濾共用這份清單。 */
 export declare const COMPONENT_DEFAULT_KEYS: {
-    readonly inputText: readonly ["size", "hideMaskToggle", "revealIcon", "concealIcon"];
+    readonly inputText: readonly ["size", "maskChar", "maskPresets", "hideMaskToggle", "revealIcon", "concealIcon", "ui"];
     readonly inputNumber: readonly ["size", "unit", "format", "trailingZeros", "buttons", "orientation"];
     readonly textarea: readonly ["size", "autoresize", "rows", "maxrows", "fixed"];
     readonly file: readonly ["size", "clear", "clearIcon", "downloadIcon", "selectIcon"];

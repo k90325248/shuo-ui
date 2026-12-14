@@ -1,8 +1,17 @@
 import { COMPONENT_DEFAULT_KEYS } from "../types/component-defaults.js";
 import { DEFAULT_DATE_SEPARATOR } from "./date.js";
 import { NUMBER_DISPLAY_FORMATS } from "./number.js";
+import { DEFAULT_MASK_CHAR, isSingleGrapheme, sanitizeMaskPresets } from "./text-mask.js";
 export const BUILT_IN_DEFAULTS = {
-  inputText: { size: "lg", hideMaskToggle: false, revealIcon: "i-lucide-eye", concealIcon: "i-lucide-eye-off" },
+  inputText: {
+    size: "lg",
+    maskChar: DEFAULT_MASK_CHAR,
+    maskPresets: void 0,
+    hideMaskToggle: false,
+    revealIcon: "i-lucide-eye",
+    concealIcon: "i-lucide-eye-off",
+    ui: void 0
+  },
   inputNumber: {
     size: "lg",
     unit: void 0,
@@ -110,6 +119,15 @@ export const setShuoComponentDefaults = (defaults = {}, warn = console.warn) => 
         );
         continue;
       }
+      if (name === "inputText" && key === "maskChar" && !isSingleGrapheme(value)) {
+        warn(`[ShuoUI] components.inputText.maskChar \u53EA\u63A5\u53D7\u55AE\u4E00\u5B57\u5143\uFF0C\u5DF2\u5FFD\u7565\uFF1A${String(value)}`);
+        continue;
+      }
+      if (name === "inputText" && key === "maskPresets") {
+        const presets = sanitizeMaskPresets(value, warn, "components.inputText.maskPresets");
+        if (presets && Object.keys(presets).length) picked[key] = presets;
+        continue;
+      }
       picked[key] = value;
     }
     if (Object.keys(picked).length) result[name] = picked;
@@ -141,7 +159,7 @@ export const resolveComponentProps = (name, props, isExplicit) => {
       const raw = Reflect.get(target, key, receiver);
       if (typeof key !== "string" || !keys.includes(key)) return raw;
       const configured = current[name]?.[key];
-      if (key === "ui") return mergeUiBySlot(raw, configured);
+      if (key === "ui" || key === "maskPresets") return mergeUiBySlot(raw, configured);
       if (configured === void 0 || isExplicit(key)) return raw;
       return configured;
     },

@@ -4,7 +4,7 @@ import type { ChoiceGroupBreakpoint, ChoiceGroupOrientation } from '../composabl
 import type { DatepickerMode, DatepickerValue, DatepickerWeekStart } from '../utils/datepicker.js';
 import type { DecimalOption, NumberDisplayFormat, NumberDisplayFormatter } from '../utils/number.js';
 import type { TableRowKeyGetter } from '../utils/table-selection.js';
-import type { TextMask } from '../utils/text-mask.js';
+import type { TextMask, TextMaskPresetOverrides } from '../utils/text-mask.js';
 import type { CheckboxGroupOption, RadioGroupOption } from './choice.js';
 /**
  * 底層元件的事件轉成 `onBlur`、`onChange` 等 prop，僅供型別推導；事件仍經 `$attrs` 轉給底層元件。
@@ -39,17 +39,37 @@ interface InputTextOwnProps {
     skeleton?: boolean;
     /** 是否顯示載入中，於尾端顯示轉圈圖示並停用輸入 */
     loading?: boolean;
-    /** true 遮蔽全部，正整數遮蔽最後指定碼數，預設不遮蔽。 */
+    /**
+     * 遮蔽方式，預設不遮蔽；v-model 始終保留原始文字。
+     * true 全部遮蔽（原生 password）；正整數遮蔽最後指定碼數；
+     * 內建類型 idNumber（遮蔽末五碼 A1234•••••）、mobile（0912***678）、email（ab****@mail.com）、name（三字以上遮最後兩字 王○○，兩字以下遮最後一字 王○）、account（保留末四碼）；
+     * 規則物件 `{ keepStart, keepEnd }` 保留前後碼數、其餘遮蔽，`{ maskStart, maskEnd }` 遮蔽前後碼數、其餘可見（兩種不能混用）；
+     * 函式 `(char, index, chars) => boolean` 逐字元決定，回傳 true 遮蔽該字元。
+     */
     mask?: TextMask;
+    /** 遮蔽字元，預設 `•`（name 類型預設 `○`），只接受單一字元；mask 為 true 時由瀏覽器的 password 呈現，不套用。 */
+    maskChar?: string;
+    /**
+     * 覆寫內建類型的規則或遮蔽字元，例如 `{ idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, name: { char: '*' } }`；
+     * `mask` 為正整數（遮蔽末尾指定碼數）、`{ keepStart, keepEnd }` 或 `{ maskStart, maskEnd }`，`char` 為單一字元。通常在全站設定，與全站值依類型合併。
+     */
+    maskPresets?: TextMaskPresetOverrides;
     /** 是否隱藏遮罩顯示按鈕，預設 false。 */
     hideMaskToggle?: boolean;
     /** 遮罩顯示按鈕在遮蔽中的圖示，預設 `i-lucide-eye`。 */
     revealIcon?: string;
     /** 遮罩顯示按鈕在顯示明碼時的圖示，預設 `i-lucide-eye-off`。 */
     concealIcon?: string;
-    /** 樣式覆寫，同 Nuxt UI 輸入框的 ui，與內建樣式合併，同一 slot 衝突時以傳入值優先 */
-    ui?: InputProps['ui'];
+    /** 樣式覆寫，同 Nuxt UI 輸入框的 ui，另可設定遮蔽層 `mask` 與遮蔽字元 `maskChar`；與內建樣式合併，同一 slot 衝突時以傳入值優先 */
+    ui?: InputTextUi;
 }
+/** 文字輸入框樣式覆寫 */
+export type InputTextUi = NonNullable<InputProps['ui']> & {
+    /** 局部遮蔽層，覆蓋在原生文字上 */
+    mask?: SlotClass;
+    /** 每個遮蔽字元 */
+    maskChar?: SlotClass;
+};
 /** 數字輸入框樣式覆寫 */
 export type InputNumberUi = NonNullable<InputProps['ui']> & {
     /** 尾端外層，包住單位、載入圖示與增加按鈕 */
