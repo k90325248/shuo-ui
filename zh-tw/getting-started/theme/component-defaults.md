@@ -127,6 +127,18 @@ export default defineNuxtConfig({
       </code>
       
       ）、<code>
+        maskChar
+      </code>
+      
+      （<code>
+        •
+      </code>
+      
+      ；只接受單一字元）、<code>
+        maskPresets
+      </code>
+      
+      （覆寫內建遮蔽類型的規則與字元，依類型與元件傳入合併）、<code>
         hideMaskToggle
       </code>
       
@@ -150,7 +162,19 @@ export default defineNuxtConfig({
         i-lucide-eye-off
       </code>
       
-      ）
+      ）、<code>
+        ui
+      </code>
+      
+      （可設定 <code>
+        mask
+      </code>
+      
+      、<code>
+        maskChar
+      </code>
+      
+       統一遮罩樣式）
     </td>
   </tr>
   

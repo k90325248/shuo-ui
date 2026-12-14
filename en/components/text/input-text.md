@@ -1,11 +1,11 @@
 ---
 title: "InputText"
-description: "Single-line text input that can mask all or the last few characters."
+description: "Single-line text input that can mask part of the text by built-in types, rules or a function."
 canonical_url: "https://k90325248.github.io/shuo-ui/en/components/text/input-text"
 ---
 # InputText
 
-> Single-line text input that can mask all or the last few characters.
+> Single-line text input that can mask part of the text by built-in types, rules or a function.
 
 `v-model: string`.
 
@@ -25,6 +25,229 @@ When `mask` is `true`, everything is masked; a positive integer masks that many 
 - Copying and cutting are blocked while masked; after revealing the text, copying works normally.
 - Changing `mask` or `hideMaskToggle` dynamically resets to the masked state.
 - When the text alignment is changed with `ui.base`, the partial mask overlay follows the alignment.
+
+### Built-in mask types
+
+Pass a type name to `mask` to mask a common format. The rule and character of each type can be [overridden](#override-built-in-types).
+
+<component-example name="input-text-mask-types">
+
+
+
+</component-example>
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Rule
+    </th>
+    
+    <th>
+      Example
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        idNumber
+      </code>
+    </td>
+    
+    <td>
+      Masks the last 5 characters; everything is masked while there are fewer than 5
+    </td>
+    
+    <td>
+      <code>
+        A123456789
+      </code>
+      
+       → <code>
+        A1234*****
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mobile
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 4 and last 3 characters
+    </td>
+    
+    <td>
+      <code>
+        0912345678
+      </code>
+      
+       → <code>
+        0912***678
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        email
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 2 characters before <code>
+        @
+      </code>
+      
+       (1 when there are only 1–2) and everything after <code>
+        @
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        abcdef@mail.com
+      </code>
+      
+       → <code>
+        ab****@mail.com
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        name
+      </code>
+    </td>
+    
+    <td>
+      Masks the last two characters when there are three or more, otherwise the last one; masks with <code>
+        ○
+      </code>
+      
+       by default
+    </td>
+    
+    <td>
+      <code>
+        王小明
+      </code>
+      
+       → <code>
+        王○○
+      </code>
+      
+      , <code>
+        王明
+      </code>
+      
+       → <code>
+        王○
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        account
+      </code>
+    </td>
+    
+    <td>
+      Keeps the last 4 characters
+    </td>
+    
+    <td>
+      <code>
+        1234567890123456
+      </code>
+      
+       → <code>
+        ************3456
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+### Custom rules and functions
+
+A rule object comes in two forms: `{ keepStart, keepEnd }` keeps that many characters at the start and end and masks the rest, and `{ maskStart, maskEnd }` masks that many characters at the start and end and shows the rest, so `{ maskStart: 3 }` masks the first 3. The two forms cannot be mixed. `{}` masks everything, but unlike `true` it uses the mask overlay instead of a password input. A function `(char, index, chars) => boolean` decides per character, and characters it returns `true` for are masked.
+
+<component-example name="input-text-mask-rule">
+
+
+
+</component-example>
+
+- When the characters to mask add up to more than the length, everything is masked; when the characters to keep do, everything shows.
+- Masking replaces characters one for one and never changes the text length, so the caret and selection stay aligned with the native input.
+- Rules count Unicode code points, so emoji are never split; negative numbers count as 0 and decimals are rounded down.
+- When the function throws, the whole text is masked with a warning so the plain text never shows.
+- A parent that passes a new rule object or arrow function on every render does not reset the masked state as long as the content is the same.
+- Except for `idNumber`, nothing is masked while typing until the text is longer than the characters kept.
+
+### Override built-in types
+
+`mask-presets` overrides the rule or mask character of built-in types. It is usually set [site-wide](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) so the whole site is consistent:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  shuoUi: {
+    components: {
+      inputText: {
+        maskPresets: {
+          idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, // A•••••6789
+          mobile: { mask: 3 }, // masks the last 3: 0912345•••
+          name: { char: '*' } // same rule, different character: 王**
+        }
+      }
+    }
+  }
+});
+```
+
+The example below switches between a few overrides with the component's `mask-presets`, which works the same as the site-wide setting:
+
+<component-example name="input-text-mask-presets">
+
+
+
+</component-example>
+
+- `mask` replaces the rule: a positive integer masks that many trailing characters, `{ keepStart, keepEnd }` keeps that many at each end, and `{ maskStart, maskEnd }` masks that many at each end. Only these three forms are allowed; pass a function to the component's `mask` instead.
+- `char` replaces the mask character of that type, a single character only.
+- With only `mask` or only `char`, the other keeps the built-in value. Types not listed keep their built-in rules.
+- The built-in `email` and `name` rules adapt to the `@` position or the length; overriding `mask` turns them into a plain keep-both-ends rule.
+- `mask-presets` passed to a component is merged with the site-wide setting per type; the component wins for the same type.
+- Invalid entries, such as an unknown type, a `mask` of 0 or below, or a `char` that is not a single character, are skipped with a warning.
+
+### Mask character and styles
+
+`mask-char` sets the mask character, `•` by default. It takes a single character only; anything else falls back to the default with a warning. `ui.mask` styles the mask overlay and `ui.maskChar` styles each mask character. Both can be set as [site-wide defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) to unify the mask look across the site.
+
+<component-example name="input-text-mask-char">
+
+
+
+</component-example>
+
+- When `mask` is `true`, the native password input is used and the browser draws its symbols, so `mask-char` and `ui.maskChar` do not apply; use `{}` to mask everything with a custom character.
+- Mask character precedence: `mask-char` passed to the component > `char` in `maskPresets` > site-wide `maskChar` > `○` for the `name` type > `•`.
 
 ### Toggle icons
 
@@ -262,7 +485,7 @@ The props are the same as Nuxt UI `UInput`.
 
 ## Styling
 
-`ui` accepts every slot of Nuxt UI `UInput`, merged with the built-in styles; see [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop):
+`ui` accepts every slot of Nuxt UI `UInput` plus the component's own `mask` and `maskChar`, merged with the built-in styles; see [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop):
 
 <table>
 <thead>
@@ -317,6 +540,46 @@ The props are the same as Nuxt UI `UInput`.
       </code>
       
        when masked, so the eye button can be clicked
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mask
+      </code>
+    </td>
+    
+    <td>
+      Partial mask overlay
+    </td>
+    
+    <td>
+      None; add for example <code>
+        opacity-80
+      </code>
+      
+       when needed
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        maskChar
+      </code>
+    </td>
+    
+    <td>
+      Each mask character
+    </td>
+    
+    <td>
+      None; for example <code>
+        text-primary
+      </code>
+      
+       changes the mask color
     </td>
   </tr>
 </tbody>

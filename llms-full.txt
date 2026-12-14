@@ -7238,7 +7238,7 @@ const columns: TableColumn<Row>[] = [
 
 # InputText
 
-> 單行文字輸入，可遮蔽全部或最後幾碼。
+> 單行文字輸入，可依內建類型、規則或函式遮蔽部分文字。
 
 `v-model: string`。
 
@@ -7258,6 +7258,229 @@ const columns: TableColumn<Row>[] = [
 - 遮蔽狀態禁止複製及剪下，顯示明碼後可正常複製。
 - 動態變更 `mask` 或 `hideMaskToggle` 會重設為遮蔽狀態。
 - 以 `ui.base` 改變文字對齊時，局部遮蔽的顯示層跟著對齊。
+
+### 內建遮蔽類型
+
+`mask` 傳入類型名稱，依常見格式遮蔽。各類型的規則與字元可以[覆寫](#%E8%A6%86%E5%AF%AB%E5%85%A7%E5%BB%BA%E9%A1%9E%E5%9E%8B)。
+
+<component-example name="input-text-mask-types">
+
+
+
+</component-example>
+
+<table>
+<thead>
+  <tr>
+    <th>
+      類型
+    </th>
+    
+    <th>
+      規則
+    </th>
+    
+    <th>
+      範例
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        idNumber
+      </code>
+    </td>
+    
+    <td>
+      遮蔽末 5 碼；不足 5 碼時全部遮蔽
+    </td>
+    
+    <td>
+      <code>
+        A123456789
+      </code>
+      
+       → <code>
+        A1234*****
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mobile
+      </code>
+    </td>
+    
+    <td>
+      保留前 4 碼與後 3 碼
+    </td>
+    
+    <td>
+      <code>
+        0912345678
+      </code>
+      
+       → <code>
+        0912***678
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        email
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        @
+      </code>
+      
+       前保留前 2 碼（只有 1～2 碼時保留 1 碼），<code>
+        @
+      </code>
+      
+       之後全部可見
+    </td>
+    
+    <td>
+      <code>
+        abcdef@mail.com
+      </code>
+      
+       → <code>
+        ab****@mail.com
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        name
+      </code>
+    </td>
+    
+    <td>
+      三字以上遮最後兩字，兩字以下遮最後一字；預設遮蔽字元為 <code>
+        ○
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        王小明
+      </code>
+      
+       → <code>
+        王○○
+      </code>
+      
+      、<code>
+        王明
+      </code>
+      
+       → <code>
+        王○
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        account
+      </code>
+    </td>
+    
+    <td>
+      保留末 4 碼
+    </td>
+    
+    <td>
+      <code>
+        1234567890123456
+      </code>
+      
+       → <code>
+        ************3456
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+### 自訂規則與函式
+
+規則物件有兩種寫法：`{ keepStart, keepEnd }` 保留開頭與結尾的碼數，其餘遮蔽；`{ maskStart, maskEnd }` 遮蔽開頭與結尾的碼數，其餘可見，例如 `{ maskStart: 3 }` 遮前 3 碼。兩種寫法不能混用。`{}` 全部遮蔽，但不同於 `true`，以遮蔽層呈現，不改為 password。函式 `(char, index, chars) => boolean` 逐字元判斷，回傳 `true` 的字元遮蔽。
+
+<component-example name="input-text-mask-rule">
+
+
+
+</component-example>
+
+- 遮蔽碼數合計超過文字長度時全部遮蔽；保留碼數合計超過文字長度時全部可見。
+- 遮蔽只替換字元，不改變文字長度，游標與選取仍和原生 input 對齊。
+- 規則以 Unicode code point 計數，emoji 不會被拆開；負數視為 0，小數向下取整。
+- 函式拋出錯誤時整段遮蔽並警告，避免明碼外露。
+- 父層每次渲染傳入新的規則物件或箭頭函式時，只要內容相同就不會重設為遮蔽狀態。
+- 除了 `idNumber`，其他類型在輸入中尚未超過保留碼數時全部可見。
+
+### 覆寫內建類型
+
+`mask-presets` 覆寫內建類型的規則或遮蔽字元，通常寫在[全站設定](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults)，整站統一：
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  shuoUi: {
+    components: {
+      inputText: {
+        maskPresets: {
+          idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, // A•••••6789
+          mobile: { mask: 3 }, // 遮蔽末 3 碼：0912345•••
+          name: { char: '*' } // 規則不變，只換字元：王**
+        }
+      }
+    }
+  }
+});
+```
+
+下方範例以元件的 `mask-presets` 切換幾種覆寫，效果與全站設定相同：
+
+<component-example name="input-text-mask-presets">
+
+
+
+</component-example>
+
+- `mask` 取代規則：正整數遮蔽末尾指定碼數，`{ keepStart, keepEnd }` 保留前後碼數，`{ maskStart, maskEnd }` 遮蔽前後碼數。只能寫這三種，函式請直接傳給元件的 `mask`。
+- `char` 取代該類型的遮蔽字元，只接受單一字元。
+- 只寫 `mask` 或只寫 `char` 時，另一項沿用內建。沒有列出的類型照內建規則。
+- `email` 與 `name` 的內建規則會依 `@` 位置或字數調整；覆寫 `mask` 後改為單純的前後保留。
+- 元件上傳入的 `mask-presets` 依類型與全站設定合併，同一類型以元件傳入為準。
+- 未知類型、`mask` 為 0 或負數、`char` 不是單一字元等無效項目會略過並警告。
+
+### 遮蔽字元與樣式
+
+`mask-char` 設定遮蔽字元，預設 `•`，只接受單一字元，不符時改用預設並警告。`ui.mask` 設定遮蔽層、`ui.maskChar` 設定每個遮蔽字元的樣式。兩者都可設定[全站預設](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults)，整站統一遮罩外觀。
+
+<component-example name="input-text-mask-char">
+
+
+
+</component-example>
+
+- `mask` 為 `true` 時使用原生 password，符號由瀏覽器決定，不套用 `mask-char` 與 `ui.maskChar`；需要自訂符號的全遮蔽請改用 `{}`。
+- 遮蔽字元的優先順序：元件傳入的 `mask-char` > `maskPresets` 的 `char` > 全站 `maskChar` > `name` 類型的 `○` > `•`。
 
 ### 切換按鈕圖示
 
@@ -7491,7 +7714,7 @@ const columns: TableColumn<Row>[] = [
 
 ## 樣式
 
-`ui` 可用 Nuxt UI `UInput` 的所有 slot，與內建樣式合併，見[單一元件的 `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#%E5%96%AE%E4%B8%80%E5%85%83%E4%BB%B6%E7%9A%84-ui-prop)：
+`ui` 可用 Nuxt UI `UInput` 的所有 slot，另有元件自有的 `mask`、`maskChar`，與內建樣式合併，見[單一元件的 `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#%E5%96%AE%E4%B8%80%E5%85%83%E4%BB%B6%E7%9A%84-ui-prop)：
 
 <table>
 <thead>
@@ -7546,6 +7769,44 @@ const columns: TableColumn<Row>[] = [
       </code>
       
       ，讓眼睛按鈕可點擊
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mask
+      </code>
+    </td>
+    
+    <td>
+      局部遮蔽層
+    </td>
+    
+    <td>
+      無，需要時可加上例如 <code>
+        opacity-80
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        maskChar
+      </code>
+    </td>
+    
+    <td>
+      每個遮蔽字元
+    </td>
+    
+    <td>
+      無，例如 <code>
+        text-primary
+      </code>
+      
+       改變遮蔽字元顏色
     </td>
   </tr>
 </tbody>
@@ -8478,15 +8739,15 @@ Shuo UI 可用在 Nuxt 專案，也可用在以 Vite 建置的一般 Vue 專案�
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v4.1.0
+pnpm add github:k90325248/shuo-ui#v4.2.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v4.1.0
+npm install github:k90325248/shuo-ui#v4.2.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v4.1.0
+yarn add github:k90325248/shuo-ui#v4.2.0
 ```
 
 </code-group>
@@ -9271,6 +9532,18 @@ export default defineNuxtConfig({
       </code>
       
       ）、<code>
+        maskChar
+      </code>
+      
+      （<code>
+        •
+      </code>
+      
+      ；只接受單一字元）、<code>
+        maskPresets
+      </code>
+      
+      （覆寫內建遮蔽類型的規則與字元，依類型與元件傳入合併）、<code>
         hideMaskToggle
       </code>
       
@@ -9294,7 +9567,19 @@ export default defineNuxtConfig({
         i-lucide-eye-off
       </code>
       
-      ）
+      ）、<code>
+        ui
+      </code>
+      
+      （可設定 <code>
+        mask
+      </code>
+      
+      、<code>
+        maskChar
+      </code>
+      
+       統一遮罩樣式）
     </td>
   </tr>
   
@@ -11827,6 +12112,302 @@ Nuxt 專案在 `nuxt.config.ts` 啟用模組；一般 Vue 專案在 `vite.config
 ---
 
 - [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v4.1.0)
+
+
+# v4.2.0
+
+> 發佈於 2026年12月14日
+
+文字輸入的遮罩大幅強化：內建常見格式的遮蔽類型，也能用規則或函式指定遮哪幾碼，遮蔽字元與樣式可以全站統一。這一版只新增功能，從 4.1.0 升級不需要修改程式碼，原本的 `:mask="true"` 與 `:mask="4"` 行為不變。
+
+## ✨ Highlights
+
+### 🪪 內建遮蔽類型
+
+`mask` 可以直接傳類型名稱：[InputText 的內建遮蔽類型](https://k90325248.github.io/shuo-ui/components/text/input-text#%E5%85%A7%E5%BB%BA%E9%81%AE%E8%94%BD%E9%A1%9E%E5%9E%8B)
+
+```vue
+<ShuoInputText v-model="form.idNumber" mask="idNumber" />
+<!-- A123456789 顯示 A1234••••• -->
+```
+
+<table>
+<thead>
+  <tr>
+    <th>
+      類型
+    </th>
+    
+    <th>
+      遮法
+    </th>
+    
+    <th>
+      範例
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        idNumber
+      </code>
+    </td>
+    
+    <td>
+      遮蔽末 5 碼
+    </td>
+    
+    <td>
+      <code>
+        A123456789
+      </code>
+      
+       → <code>
+        A1234•••••
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mobile
+      </code>
+    </td>
+    
+    <td>
+      保留前 4 碼與後 3 碼
+    </td>
+    
+    <td>
+      <code>
+        0912345678
+      </code>
+      
+       → <code>
+        0912•••678
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        email
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        @
+      </code>
+      
+       前保留前 2 碼
+    </td>
+    
+    <td>
+      <code>
+        abcdef@mail.com
+      </code>
+      
+       → <code>
+        ab••••@mail.com
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        name
+      </code>
+    </td>
+    
+    <td>
+      三字以上遮最後兩字，兩字以下遮最後一字
+    </td>
+    
+    <td>
+      <code>
+        王小明
+      </code>
+      
+       → <code>
+        王○○
+      </code>
+      
+      、<code>
+        王明
+      </code>
+      
+       → <code>
+        王○
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        account
+      </code>
+    </td>
+    
+    <td>
+      保留末 4 碼
+    </td>
+    
+    <td>
+      <code>
+        1234567890123456
+      </code>
+      
+       → <code>
+        ••••••••••••3456
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+### ✂️ 用規則或函式決定遮哪幾碼
+
+[自訂規則與函式](https://k90325248.github.io/shuo-ui/components/text/input-text#%E8%87%AA%E8%A8%82%E8%A6%8F%E5%89%87%E8%88%87%E5%87%BD%E5%BC%8F)
+
+```vue
+<!-- 保留前後碼數，其餘遮蔽 -->
+<ShuoInputText v-model="code" :mask="{ keepStart: 2, keepEnd: 2 }" />
+<!-- 遮蔽前後碼數，其餘可見：遮前 3 碼 -->
+<ShuoInputText v-model="code" :mask="{ maskStart: 3 }" />
+<!-- 逐字元判斷：只遮數字 -->
+<ShuoInputText v-model="plate" :mask="(char) => /\d/.test(char)" />
+```
+
+- 遮蔽只替換字元，不改變文字長度，游標與選取仍和原生 input 對齊。
+- `{}` 全部遮蔽，但以遮蔽層呈現，不改為 password，可搭配自訂遮蔽字元。
+
+### 🎨 遮蔽字元與樣式
+
+`mask-char` 設定遮蔽字元（預設 `•`），`ui.mask`、`ui.maskChar` 設定遮蔽層與每個遮蔽字元的樣式：[遮蔽字元與樣式](https://k90325248.github.io/shuo-ui/components/text/input-text#%E9%81%AE%E8%94%BD%E5%AD%97%E5%85%83%E8%88%87%E6%A8%A3%E5%BC%8F)
+
+```vue
+<ShuoInputText v-model="account" :mask="4" mask-char="*" :ui="{ maskChar: 'text-primary' }" />
+```
+
+`mask="true"` 仍使用原生 password，符號由瀏覽器決定。
+
+### 🌐 全站統一遮罩
+
+`maskChar`、`ui` 與新的 `maskPresets` 都能在全站設定；`maskPresets` 覆寫內建類型的規則或字元，沒有列出的類型照內建規則：[覆寫內建類型](https://k90325248.github.io/shuo-ui/components/text/input-text#%E8%A6%86%E5%AF%AB%E5%85%A7%E5%BB%BA%E9%A1%9E%E5%9E%8B)
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  shuoUi: {
+    components: {
+      inputText: {
+        maskChar: '*',
+        maskPresets: {
+          idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, // A*****6789
+          name: { char: 'O' } // 規則不變，只換字元
+        }
+      }
+    }
+  }
+});
+```
+
+- `mask` 可寫正整數（遮末 N 碼）、`{ keepStart, keepEnd }` 或 `{ maskStart, maskEnd }`；全站設定不能放函式。
+- 元件上也可以傳 `mask-presets`，依類型與全站設定合併。
+- 設定錯誤（未知類型、不是單一字元的遮蔽字元等）會略過並在 console 警告，不會中斷頁面。
+
+## 📖 文件網站
+
+- InputText 頁新增[內建遮蔽類型](https://k90325248.github.io/shuo-ui/components/text/input-text#%E5%85%A7%E5%BB%BA%E9%81%AE%E8%94%BD%E9%A1%9E%E5%9E%8B)、[自訂規則與函式](https://k90325248.github.io/shuo-ui/components/text/input-text#%E8%87%AA%E8%A8%82%E8%A6%8F%E5%89%87%E8%88%87%E5%87%BD%E5%BC%8F)、[覆寫內建類型](https://k90325248.github.io/shuo-ui/components/text/input-text#%E8%A6%86%E5%AF%AB%E5%85%A7%E5%BB%BA%E9%A1%9E%E5%9E%8B)、[遮蔽字元與樣式](https://k90325248.github.io/shuo-ui/components/text/input-text#%E9%81%AE%E8%94%BD%E5%AD%97%E5%85%83%E8%88%87%E6%A8%A3%E5%BC%8F)四節，各有可切換的範例；樣式表加入 `mask`、`maskChar`。
+- [全站元件預設值](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#%E5%8F%AF%E8%A8%AD%E5%AE%9A%E7%9A%84%E9%A0%85%E7%9B%AE)的 `inputText` 加入 `maskChar`、`maskPresets` 與 `ui`。
+
+## 🤖 AI agent
+
+- skill 的 `ShuoInputText` 說明補上遮蔽類型、規則、`mask-char`、`mask-presets`、錯誤處理與型別匯入；全站設定表加入新項目。
+
+## 📦 安裝
+
+```bash
+pnpm add github:k90325248/shuo-ui#v4.2.0
+pnpm add @iconify-json/lucide # 建議，圖示會直接打包
+```
+
+Nuxt 專案在 `nuxt.config.ts` 啟用模組；一般 Vue 專案在 `vite.config.ts` 加入 `shuoUi()`、在 `main.ts` 安裝 Vue 外掛。兩者都要在 CSS 加上 `@import '@shuo/ui/css';`，步驟見文件網站的[安裝](https://k90325248.github.io/shuo-ui/getting-started/overview/installation)。
+
+## 📋 需求
+
+<table>
+<thead>
+  <tr>
+    <th>
+      套件
+    </th>
+    
+    <th>
+      版本
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+      （Nuxt 專案）
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue、Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      、<code>
+        >=7.0.0
+      </code>
+      
+      （一般 Vue 專案）
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [在 GitHub 查看](https://github.com/k90325248/shuo-ui/releases/tag/v4.2.0)
 
 
 # Months
@@ -19882,7 +20463,7 @@ To center the number, pass `:ui="{ base: 'text-center' }"`; see [Centered number
 
 # InputText
 
-> Single-line text input that can mask all or the last few characters.
+> Single-line text input that can mask part of the text by built-in types, rules or a function.
 
 `v-model: string`.
 
@@ -19902,6 +20483,229 @@ When `mask` is `true`, everything is masked; a positive integer masks that many 
 - Copying and cutting are blocked while masked; after revealing the text, copying works normally.
 - Changing `mask` or `hideMaskToggle` dynamically resets to the masked state.
 - When the text alignment is changed with `ui.base`, the partial mask overlay follows the alignment.
+
+### Built-in mask types
+
+Pass a type name to `mask` to mask a common format. The rule and character of each type can be [overridden](#override-built-in-types).
+
+<component-example name="input-text-mask-types">
+
+
+
+</component-example>
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Rule
+    </th>
+    
+    <th>
+      Example
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        idNumber
+      </code>
+    </td>
+    
+    <td>
+      Masks the last 5 characters; everything is masked while there are fewer than 5
+    </td>
+    
+    <td>
+      <code>
+        A123456789
+      </code>
+      
+       → <code>
+        A1234*****
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mobile
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 4 and last 3 characters
+    </td>
+    
+    <td>
+      <code>
+        0912345678
+      </code>
+      
+       → <code>
+        0912***678
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        email
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 2 characters before <code>
+        @
+      </code>
+      
+       (1 when there are only 1–2) and everything after <code>
+        @
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        abcdef@mail.com
+      </code>
+      
+       → <code>
+        ab****@mail.com
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        name
+      </code>
+    </td>
+    
+    <td>
+      Masks the last two characters when there are three or more, otherwise the last one; masks with <code>
+        ○
+      </code>
+      
+       by default
+    </td>
+    
+    <td>
+      <code>
+        王小明
+      </code>
+      
+       → <code>
+        王○○
+      </code>
+      
+      , <code>
+        王明
+      </code>
+      
+       → <code>
+        王○
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        account
+      </code>
+    </td>
+    
+    <td>
+      Keeps the last 4 characters
+    </td>
+    
+    <td>
+      <code>
+        1234567890123456
+      </code>
+      
+       → <code>
+        ************3456
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+### Custom rules and functions
+
+A rule object comes in two forms: `{ keepStart, keepEnd }` keeps that many characters at the start and end and masks the rest, and `{ maskStart, maskEnd }` masks that many characters at the start and end and shows the rest, so `{ maskStart: 3 }` masks the first 3. The two forms cannot be mixed. `{}` masks everything, but unlike `true` it uses the mask overlay instead of a password input. A function `(char, index, chars) => boolean` decides per character, and characters it returns `true` for are masked.
+
+<component-example name="input-text-mask-rule">
+
+
+
+</component-example>
+
+- When the characters to mask add up to more than the length, everything is masked; when the characters to keep do, everything shows.
+- Masking replaces characters one for one and never changes the text length, so the caret and selection stay aligned with the native input.
+- Rules count Unicode code points, so emoji are never split; negative numbers count as 0 and decimals are rounded down.
+- When the function throws, the whole text is masked with a warning so the plain text never shows.
+- A parent that passes a new rule object or arrow function on every render does not reset the masked state as long as the content is the same.
+- Except for `idNumber`, nothing is masked while typing until the text is longer than the characters kept.
+
+### Override built-in types
+
+`mask-presets` overrides the rule or mask character of built-in types. It is usually set [site-wide](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) so the whole site is consistent:
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  shuoUi: {
+    components: {
+      inputText: {
+        maskPresets: {
+          idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, // A•••••6789
+          mobile: { mask: 3 }, // masks the last 3: 0912345•••
+          name: { char: '*' } // same rule, different character: 王**
+        }
+      }
+    }
+  }
+});
+```
+
+The example below switches between a few overrides with the component's `mask-presets`, which works the same as the site-wide setting:
+
+<component-example name="input-text-mask-presets">
+
+
+
+</component-example>
+
+- `mask` replaces the rule: a positive integer masks that many trailing characters, `{ keepStart, keepEnd }` keeps that many at each end, and `{ maskStart, maskEnd }` masks that many at each end. Only these three forms are allowed; pass a function to the component's `mask` instead.
+- `char` replaces the mask character of that type, a single character only.
+- With only `mask` or only `char`, the other keeps the built-in value. Types not listed keep their built-in rules.
+- The built-in `email` and `name` rules adapt to the `@` position or the length; overriding `mask` turns them into a plain keep-both-ends rule.
+- `mask-presets` passed to a component is merged with the site-wide setting per type; the component wins for the same type.
+- Invalid entries, such as an unknown type, a `mask` of 0 or below, or a `char` that is not a single character, are skipped with a warning.
+
+### Mask character and styles
+
+`mask-char` sets the mask character, `•` by default. It takes a single character only; anything else falls back to the default with a warning. `ui.mask` styles the mask overlay and `ui.maskChar` styles each mask character. Both can be set as [site-wide defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults) to unify the mask look across the site.
+
+<component-example name="input-text-mask-char">
+
+
+
+</component-example>
+
+- When `mask` is `true`, the native password input is used and the browser draws its symbols, so `mask-char` and `ui.maskChar` do not apply; use `{}` to mask everything with a custom character.
+- Mask character precedence: `mask-char` passed to the component > `char` in `maskPresets` > site-wide `maskChar` > `○` for the `name` type > `•`.
 
 ### Toggle icons
 
@@ -20139,7 +20943,7 @@ The props are the same as Nuxt UI `UInput`.
 
 ## Styling
 
-`ui` accepts every slot of Nuxt UI `UInput`, merged with the built-in styles; see [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop):
+`ui` accepts every slot of Nuxt UI `UInput` plus the component's own `mask` and `maskChar`, merged with the built-in styles; see [Per-component `ui` prop](https://k90325248.github.io/shuo-ui/getting-started/theme/theming#per-component-ui-prop):
 
 <table>
 <thead>
@@ -20194,6 +20998,46 @@ The props are the same as Nuxt UI `UInput`.
       </code>
       
        when masked, so the eye button can be clicked
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mask
+      </code>
+    </td>
+    
+    <td>
+      Partial mask overlay
+    </td>
+    
+    <td>
+      None; add for example <code>
+        opacity-80
+      </code>
+      
+       when needed
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        maskChar
+      </code>
+    </td>
+    
+    <td>
+      Each mask character
+    </td>
+    
+    <td>
+      None; for example <code>
+        text-primary
+      </code>
+      
+       changes the mask color
     </td>
   </tr>
 </tbody>
@@ -21128,15 +21972,15 @@ Pin a version with a tag, and change it to the new tag when upgrading. See [GitH
 <code-group>
 
 ```bash [pnpm]
-pnpm add github:k90325248/shuo-ui#v4.1.0
+pnpm add github:k90325248/shuo-ui#v4.2.0
 ```
 
 ```bash [npm]
-npm install github:k90325248/shuo-ui#v4.1.0
+npm install github:k90325248/shuo-ui#v4.2.0
 ```
 
 ```bash [yarn]
-yarn add github:k90325248/shuo-ui#v4.1.0
+yarn add github:k90325248/shuo-ui#v4.2.0
 ```
 
 </code-group>
@@ -21923,6 +22767,18 @@ Only the props in the table below can be set site-wide. State props such as `dis
       </code>
       
       ), <code>
+        maskChar
+      </code>
+      
+       (<code>
+        •
+      </code>
+      
+      ; a single character only), <code>
+        maskPresets
+      </code>
+      
+       (overrides the rule and character of built-in mask types, merged per type with the component's value), <code>
         hideMaskToggle
       </code>
       
@@ -21946,7 +22802,19 @@ Only the props in the table below can be set site-wide. State props such as `dis
         i-lucide-eye-off
       </code>
       
-      )
+      ), <code>
+        ui
+      </code>
+      
+       (set <code>
+        mask
+      </code>
+      
+       and <code>
+        maskChar
+      </code>
+      
+       to unify the mask look)
     </td>
   </tr>
   
@@ -24461,6 +25329,300 @@ In Nuxt projects, enable the module in `nuxt.config.ts`; in plain Vue projects, 
 ---
 
 - [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v4.1.0)
+
+
+# v4.2.0
+
+> Released on December 14, 2026
+
+Masking in the text input gets much richer: built-in types for common formats, rules or a function to choose which characters to mask, and a mask character and styles you can set site-wide. This release only adds features; upgrading from 4.1.0 needs no code changes, and `:mask="true"` and `:mask="4"` behave as before.
+
+## ✨ Highlights
+
+### 🪪 Built-in mask types
+
+Pass a type name to `mask`: [Built-in mask types in InputText](https://k90325248.github.io/shuo-ui/components/text/input-text#built-in-mask-types)
+
+```vue
+<ShuoInputText v-model="form.idNumber" mask="idNumber" />
+<!-- A123456789 shows A1234••••• -->
+```
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Type
+    </th>
+    
+    <th>
+      Rule
+    </th>
+    
+    <th>
+      Example
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        idNumber
+      </code>
+    </td>
+    
+    <td>
+      Masks the last 5 characters
+    </td>
+    
+    <td>
+      <code>
+        A123456789
+      </code>
+      
+       → <code>
+        A1234•••••
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        mobile
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 4 and last 3
+    </td>
+    
+    <td>
+      <code>
+        0912345678
+      </code>
+      
+       → <code>
+        0912•••678
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        email
+      </code>
+    </td>
+    
+    <td>
+      Keeps the first 2 before <code>
+        @
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        abcdef@mail.com
+      </code>
+      
+       → <code>
+        ab••••@mail.com
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        name
+      </code>
+    </td>
+    
+    <td>
+      Masks the last two for three or more characters, else the last
+    </td>
+    
+    <td>
+      <code>
+        王小明
+      </code>
+      
+       → <code>
+        王○○
+      </code>
+      
+      , <code>
+        王明
+      </code>
+      
+       → <code>
+        王○
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      <code>
+        account
+      </code>
+    </td>
+    
+    <td>
+      Keeps the last 4
+    </td>
+    
+    <td>
+      <code>
+        1234567890123456
+      </code>
+      
+       → <code>
+        ••••••••••••3456
+      </code>
+    </td>
+  </tr>
+</tbody>
+</table>
+
+### ✂️ Choose characters with a rule or a function
+
+[Custom rules and functions](https://k90325248.github.io/shuo-ui/components/text/input-text#custom-rules-and-functions)
+
+```vue
+<!-- Keep both ends, mask the rest -->
+<ShuoInputText v-model="code" :mask="{ keepStart: 2, keepEnd: 2 }" />
+<!-- Mask both ends, show the rest: the first 3 here -->
+<ShuoInputText v-model="code" :mask="{ maskStart: 3 }" />
+<!-- Decide per character: digits only -->
+<ShuoInputText v-model="plate" :mask="(char) => /\d/.test(char)" />
+```
+
+- Masking replaces characters one for one and never changes the length, so the caret and selection stay aligned with the native input.
+- `{}` masks everything with the mask overlay instead of a password input, so a custom mask character applies.
+
+### 🎨 Mask character and styles
+
+`mask-char` sets the mask character (`•` by default), and `ui.mask` / `ui.maskChar` style the overlay and each mask character: [Mask character and styles](https://k90325248.github.io/shuo-ui/components/text/input-text#mask-character-and-styles)
+
+```vue
+<ShuoInputText v-model="account" :mask="4" mask-char="*" :ui="{ maskChar: 'text-primary' }" />
+```
+
+`mask="true"` still uses the native password input, whose symbols the browser draws.
+
+### 🌐 One mask look for the whole site
+
+`maskChar`, `ui` and the new `maskPresets` can all be set site-wide. `maskPresets` overrides the rule or character of built-in types; types not listed keep their built-in rules: [Override built-in types](https://k90325248.github.io/shuo-ui/components/text/input-text#override-built-in-types)
+
+```ts [nuxt.config.ts]
+export default defineNuxtConfig({
+  shuoUi: {
+    components: {
+      inputText: {
+        maskChar: '*',
+        maskPresets: {
+          idNumber: { mask: { keepStart: 1, keepEnd: 4 } }, // A*****6789
+          name: { char: 'O' } // same rule, different character
+        }
+      }
+    }
+  }
+});
+```
+
+- `mask` takes a positive integer (mask the last N), `{ keepStart, keepEnd }` or `{ maskStart, maskEnd }`; functions are not allowed site-wide.
+- Components can also take `mask-presets`, merged with the site-wide setting per type.
+- Invalid settings, such as an unknown type or a mask character that is not a single character, are skipped with a console warning and never break the page.
+
+## 📖 Docs site
+
+- The InputText page gets four sections, [Built-in mask types](https://k90325248.github.io/shuo-ui/components/text/input-text#built-in-mask-types), [Custom rules and functions](https://k90325248.github.io/shuo-ui/components/text/input-text#custom-rules-and-functions), [Override built-in types](https://k90325248.github.io/shuo-ui/components/text/input-text#override-built-in-types) and [Mask character and styles](https://k90325248.github.io/shuo-ui/components/text/input-text#mask-character-and-styles), each with an example you can switch; the styles table adds `mask` and `maskChar`.
+- `maskChar`, `maskPresets` and `ui` are added to `inputText` in [Component defaults](https://k90325248.github.io/shuo-ui/getting-started/theme/component-defaults#configurable-props).
+
+## 🤖 AI agents
+
+- The skill's `ShuoInputText` notes cover mask types, rules, `mask-char`, `mask-presets`, error handling and type imports; the site-wide settings table lists the new options.
+
+## 📦 Installation
+
+```bash
+pnpm add github:k90325248/shuo-ui#v4.2.0
+pnpm add @iconify-json/lucide # recommended, icons are bundled
+```
+
+In Nuxt projects, enable the module in `nuxt.config.ts`; in plain Vue projects, add `shuoUi()` to `vite.config.ts` and install the Vue plugin in `main.ts`. Both need `@import '@shuo/ui/css';` in your CSS; see [Installation](https://k90325248.github.io/shuo-ui/getting-started/overview/installation) on the docs site.
+
+## 📋 Requirements
+
+<table>
+<thead>
+  <tr>
+    <th>
+      Package
+    </th>
+    
+    <th>
+      Version
+    </th>
+  </tr>
+</thead>
+
+<tbody>
+  <tr>
+    <td>
+      <code>
+        @nuxt/ui
+      </code>
+    </td>
+    
+    <td>
+      <code>
+        ^4.12.2
+      </code>
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Nuxt
+    </td>
+    
+    <td>
+      <code>
+        ^4.6.2
+      </code>
+      
+       (Nuxt projects)
+    </td>
+  </tr>
+  
+  <tr>
+    <td>
+      Vue, Vite
+    </td>
+    
+    <td>
+      <code>
+        ^3.5.0
+      </code>
+      
+      , <code>
+        >=7.0.0
+      </code>
+      
+       (plain Vue projects)
+    </td>
+  </tr>
+</tbody>
+</table>
+
+---
+
+- [View on GitHub](https://github.com/k90325248/shuo-ui/releases/tag/v4.2.0)
 
 
 # Months

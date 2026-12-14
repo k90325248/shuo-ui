@@ -127,6 +127,18 @@ Only the props in the table below can be set site-wide. State props such as `dis
       </code>
       
       ), <code>
+        maskChar
+      </code>
+      
+       (<code>
+        •
+      </code>
+      
+      ; a single character only), <code>
+        maskPresets
+      </code>
+      
+       (overrides the rule and character of built-in mask types, merged per type with the component's value), <code>
         hideMaskToggle
       </code>
       
@@ -150,7 +162,19 @@ Only the props in the table below can be set site-wide. State props such as `dis
         i-lucide-eye-off
       </code>
       
-      )
+      ), <code>
+        ui
+      </code>
+      
+       (set <code>
+        mask
+      </code>
+      
+       and <code>
+        maskChar
+      </code>
+      
+       to unify the mask look)
     </td>
   </tr>
   

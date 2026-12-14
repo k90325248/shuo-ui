@@ -28,7 +28,7 @@ Fetch the page of a component when you need its full props table or more example
 ## Setup
 
 ```bash
-pnpm add github:k90325248/shuo-ui#v4.1.0
+pnpm add github:k90325248/shuo-ui#v4.2.0
 pnpm add valibot              # only if the project writes its own Valibot schemas
 pnpm add @iconify-json/lucide # recommended: bundles the built-in icons
 ```
@@ -69,25 +69,25 @@ Components and utilities are auto-imported the same way, in templates too. The `
 
 ## Components
 
-| Component           | Purpose                                           | v-model                                                        |
-| ------------------- | ------------------------------------------------- | -------------------------------------------------------------- |
-| `ShuoInputText`     | Single-line text, optional masking                | `string`                                                       |
-| `ShuoInputNumber`   | Number with separators, decimals, unit, steppers  | `number \| null`                                               |
-| `ShuoTextarea`      | Multi-line text                                   | `string`                                                       |
-| `ShuoSelectMenu`    | Select menu, searchable, `multiple`               | `string` (or `null` via `empty-value`); `string[]` if multiple |
-| `ShuoDatepicker`    | Date / year / month / date-time / time, ranges    | `string`; `[string, string] \| []` with `range`                |
-| `ShuoCheckbox`      | Single checkbox                                   | `string \| number \| boolean` (default `1` / `0`)              |
-| `ShuoRadioGroup`    | Radio group, optional card appearance             | `string`                                                       |
-| `ShuoCheckboxGroup` | Checkbox group                                    | `string[]`                                                     |
-| `ShuoSwitch`        | Switch, optional async `action`                   | `boolean` (configurable `true-value` / `false-value`)          |
-| `ShuoFile`          | Single file pick + existing attachment download   | `File \| null` (does not upload)                               |
-| `ShuoMonths`        | Years + months input stored as total months       | `number \| null` (+ `v-model:year`, `v-model:month`)           |
-| `ShuoPhone`         | Area code + landline number                       | `string` (+ `v-model:area-code`, `v-model:number`)             |
-| `ShuoQueryCard`     | Collapsible query form card (contains a `UForm`)  | `v-model:open`                                                 |
-| `ShuoListCard`      | Result card: title, table, server-side pagination | —                                                              |
-| `ShuoTable`         | Plain `UTable` with skeleton and transitions      | `v-model:selected` when `selectable`                           |
-| `ShuoInfoTooltip`   | Info icon with a tooltip                          | —                                                              |
-| `ShuoTooltip`       | `UTooltip` plus long press on touch devices       | `v-model:open`                                                 |
+| Component           | Purpose                                             | v-model                                                        |
+| ------------------- | --------------------------------------------------- | -------------------------------------------------------------- |
+| `ShuoInputText`     | Single-line text, masking by type, rule or function | `string`                                                       |
+| `ShuoInputNumber`   | Number with separators, decimals, unit, steppers    | `number \| null`                                               |
+| `ShuoTextarea`      | Multi-line text                                     | `string`                                                       |
+| `ShuoSelectMenu`    | Select menu, searchable, `multiple`                 | `string` (or `null` via `empty-value`); `string[]` if multiple |
+| `ShuoDatepicker`    | Date / year / month / date-time / time, ranges      | `string`; `[string, string] \| []` with `range`                |
+| `ShuoCheckbox`      | Single checkbox                                     | `string \| number \| boolean` (default `1` / `0`)              |
+| `ShuoRadioGroup`    | Radio group, optional card appearance               | `string`                                                       |
+| `ShuoCheckboxGroup` | Checkbox group                                      | `string[]`                                                     |
+| `ShuoSwitch`        | Switch, optional async `action`                     | `boolean` (configurable `true-value` / `false-value`)          |
+| `ShuoFile`          | Single file pick + existing attachment download     | `File \| null` (does not upload)                               |
+| `ShuoMonths`        | Years + months input stored as total months         | `number \| null` (+ `v-model:year`, `v-model:month`)           |
+| `ShuoPhone`         | Area code + landline number                         | `string` (+ `v-model:area-code`, `v-model:number`)             |
+| `ShuoQueryCard`     | Collapsible query form card (contains a `UForm`)    | `v-model:open`                                                 |
+| `ShuoListCard`      | Result card: title, table, server-side pagination   | —                                                              |
+| `ShuoTable`         | Plain `UTable` with skeleton and transitions        | `v-model:selected` when `selectable`                           |
+| `ShuoInfoTooltip`   | Info icon with a tooltip                            | —                                                              |
+| `ShuoTooltip`       | `UTooltip` plus long press on touch devices         | `v-model:open`                                                 |
 
 ## Core rules
 
